@@ -469,14 +469,14 @@ private:
 		double      getDouble() const override { return GetIfMatched<double,   ValueType>::get(value()); }
 		std::string getString() const override { return GetIfMatched<std::string, ValueType>::get(value()); }
 
-		void setBool(bool b)       override { AssignIfMatched<ValueType, bool>::assign(value(), b); }
-		void setInt(int i)         override { AssignIfMatched<ValueType, int>::assign(value(), i); }
-		void setUint(unsigned u)   override { AssignIfMatched<ValueType, unsigned>::assign(value(), u); }
-		void setInt64(int64_t i)   override { AssignIfMatched<ValueType, int64_t>::assign(value(), i); }
-		void setUint64(uint64_t u) override { AssignIfMatched<ValueType, uint64_t>::assign(value(), u); }
-		void setFloat(float f)     override { AssignIfMatched<ValueType, float>::assign(value(), f); }
-		void setDouble(double d)   override { AssignIfMatched<ValueType, double>::assign(value(), d); }
-		void setString(std::string_view str) override { AssignIfMatched<ValueType, std::string_view>::assign(value(), str); }
+		void setBool(bool b)       override { if(isNone()) reinit(); AssignIfMatched<ValueType, bool>::assign(value(), b);     }
+		void setInt(int i)         override { if(isNone()) reinit(); AssignIfMatched<ValueType, int>::assign(value(), i);      }
+		void setUint(unsigned u)   override { if(isNone()) reinit(); AssignIfMatched<ValueType, unsigned>::assign(value(), u); }
+		void setInt64(int64_t i)   override { if(isNone()) reinit(); AssignIfMatched<ValueType, int64_t>::assign(value(), i);  }
+		void setUint64(uint64_t u) override { if(isNone()) reinit(); AssignIfMatched<ValueType, uint64_t>::assign(value(), u); }
+		void setFloat(float f)     override { if(isNone()) reinit(); AssignIfMatched<ValueType, float>::assign(value(), f);    }
+		void setDouble(double d)   override { if(isNone()) reinit(); AssignIfMatched<ValueType, double>::assign(value(), d);   }
+		void setString(std::string_view str) override { if (isNone()) reinit(); AssignIfMatched<ValueType, std::string_view>::assign(value(), str); }
 	};
 
 	class ObjectHolder : public virtual ValueHolder {
