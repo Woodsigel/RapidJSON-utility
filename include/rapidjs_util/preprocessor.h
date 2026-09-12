@@ -184,14 +184,37 @@ template<typename T>
 using remove_shared_optional_t = typename remove_shared_optional<T>::type;
 
 
+struct PlaceHolder {};
+
 template<typename T>
-struct is_string_literal : std::false_type {};
+struct is_alias_or_placeholder : std::false_type {};
 
 template<size_t N>
-struct is_string_literal<const char(&)[N]> : std::true_type {};
+struct is_alias_or_placeholder<const char(&)[N]> : std::true_type {};
+
+template<>
+struct is_alias_or_placeholder<PlaceHolder> : std::true_type {};
 
 template<typename T>
-constexpr bool is_string_literal_v = is_string_literal<T>::value;
+constexpr bool is_alias_or_placeholder_v = is_alias_or_placeholder<T>::value;
+
+
+template<typename T>
+struct alias_or_name;
+
+template<>
+struct alias_or_name<PlaceHolder> {
+    static constexpr auto choose(PlaceHolder unused, const char* name) {
+        return name;
+    }
+};
+
+template<size_t N>
+struct alias_or_name<const char(&)[N]> {
+    static constexpr auto choose(const char* alias, const char* name) {
+        return alias;
+    }
+};
 
 
 template<typename T>
@@ -408,6 +431,11 @@ constexpr bool is_json_serializable_v =
      !std::is_const_v<T>);
 
 }  // namespace detail
+
+
+inline detail::PlaceHolder _;
+
+
 }  // namespace rapidjson_util 
 
 
@@ -655,7 +683,7 @@ constexpr bool is_json_serializable_v =
 
 
 #define RAPIDJSON_UTIL_ASSERT_IS_SERIALIZABLE(C, member) \
-        static_assert(rapidjson_util::detail::is_json_serializable_v<rapidjson_util::detail::member_type_t<decltype(&C::member)>>, "Member '" #member  "' type must be non-const and compatible with JSON.");
+        static_assert(rapidjson_util::detail::is_json_serializable_v<rapidjson_util::detail::member_type_t<decltype(&C::member)>>, "The member '" #member  "' type must be non-const and compatible with JSON.");
 
 #define RAPIDJSON_UTIL_ASSERT_MEMBERS_ARE_SERIALIZABLE(C, members) \
         RAPIDJSON_UTIL_STRIP_COMMAS(RAPIDJSON_UTIL_FOR_EACH(RAPIDJSON_UTIL_ASSERT_IS_SERIALIZABLE, C, RAPIDJSON_UTIL_UNPACK members))
@@ -682,35 +710,13 @@ constexpr bool is_json_serializable_v =
 
 
 
-#define __as_is__() ()
-
-
-// Expands to 1 if x is an alias string literal, 0 if x is __as_is__ placeholder
-#define RAPIDJSON_UTIL_ALIAS_OR_ASIS(x) RAPIDJSON_UTIL_FIRST(RAPIDJSON_UTIL_ALIAS_OR_ASIS_I(x))
-#define RAPIDJSON_UTIL_ALIAS_OR_ASIS_I(x) RAPIDJSON_UTIL_CAT(RAPIDJSON_UTIL_ALIAS_OR_ASIS_I_, RAPIDJSON_UTIL_EXPAND( RAPIDJSON_UTIL_ALIAS_OR_ASIS_II  x () ))
-#define RAPIDJSON_UTIL_ALIAS_OR_ASIS_II() 0
-#define RAPIDJSON_UTIL_ALIAS_OR_ASIS_I_0 0, 
-#define RAPIDJSON_UTIL_ALIAS_OR_ASIS_I_RAPIDJSON_UTIL_ALIAS_OR_ASIS_II 1,
-
-#define RAPIDJSON_UTIL_FIRST(x) RAPIDJSON_UTIL_FIRST_I((x))
-#define RAPIDJSON_UTIL_FIRST_I(x) RAPIDJSON_UTIL_FIRST_II x
-#define RAPIDJSON_UTIL_FIRST_II(x, ...) x
-
-
-
 // Verify whether given aliases are string literals; C is unused (to satisfy RAPIDJSON_UTIL_FOR_EACH's interface).
 #define RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL(C, memAliasPair) RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_I(RAPIDJSON_UTIL_UNPACK memAliasPair)
 #define RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_I(...)           RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_II(__VA_ARGS__))
-#define RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_II(member, alias) \
-    RAPIDJSON_UTIL_CAT(RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_III_, RAPIDJSON_UTIL_ALIAS_OR_ASIS(alias))(member, alias)
-
-#define RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_III_0(...) ;
-#define RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_III_1(member, alias) \
-    static_assert(rapidjson_util::detail::is_string_literal_v<decltype(alias)>, "The alias of member '" #member "' must be a string literal");
+#define RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_II(member, alias) static_assert(rapidjson_util::detail::is_alias_or_placeholder_v<decltype(alias)>, "The alias of member '" #member "' must be a string literal");
 
 #define RAPIDJSON_UTIL_CHECK_ALIASES_ARE_STRING_LITERALS(C, memAliasPairs)  \
         RAPIDJSON_UTIL_STRIP_COMMAS(RAPIDJSON_UTIL_FOR_EACH(RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL, C, RAPIDJSON_UTIL_UNPACK memAliasPairs))
-
 
 
 #define RAPIDJSON_UTIL_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE(C, memAliasPair) RAPIDJSON_UTIL_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE_I(C, RAPIDJSON_UTIL_UNPACK memAliasPair)
@@ -721,20 +727,13 @@ constexpr bool is_json_serializable_v =
         RAPIDJSON_UTIL_STRIP_COMMAS(RAPIDJSON_UTIL_FOR_EACH(RAPIDJSON_UTIL_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE, C, RAPIDJSON_UTIL_UNPACK memAliasPairs))
 
 
-
 #define RAPIDJSON_UTIL_MEMBER_ALIAS_META(C, memAliasPairs) RAPIDJSON_UTIL_MEMBER_ALIAS_META_I(C, RAPIDJSON_UTIL_UNPACK memAliasPairs)
 #define RAPIDJSON_UTIL_MEMBER_ALIAS_META_I(C, ...)        RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_MEMBER_ALIAS_META_II(C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_MEMBER_ALIAS_META_II(C, member, alias) \
-    RAPIDJSON_UTIL_CAT(RAPIDJSON_UTIL_MEMBER_ALIAS_META_III_, RAPIDJSON_UTIL_ALIAS_OR_ASIS(alias))(C, member, alias)
-
-#define RAPIDJSON_UTIL_MEMBER_ALIAS_META_III_1(C, member, alias)              \
+#define RAPIDJSON_UTIL_MEMBER_ALIAS_META_II(C, member, alias)                 \
 	[]{ struct rapidjsonUtilDesc {                                            \
              static constexpr auto pointer() noexcept { return &C::member; }  \
-             static constexpr auto name() noexcept { return alias; }          \
+             static constexpr auto name() noexcept { return rapidjson_util::detail::alias_or_name<decltype(alias)>::choose(alias, RAPIDJSON_UTIL_STRINGIFY(member)); }   \
     }; return rapidjsonUtilDesc{}; }  () 
-
-#define RAPIDJSON_UTIL_MEMBER_ALIAS_META_III_0(C, member, alias)  RAPIDJSON_UTIL_MEMBER_META(C, member)
-
 
 
 #define RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS_IMPL(C, memAliasPairs)  template<> struct rapidjson_util::detail::Descriptor<C> {  \

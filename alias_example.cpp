@@ -1,11 +1,13 @@
 /* This example shows how RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS enables
- * custom JSON field name mapping.The __as_is__ placeholder preserves the
+ * custom JSON field name mapping.The _ placeholder preserves the
  * original member name when no alias is needed.
  */
 
 #include "rapidjs_util/util.h"
 #include <iostream>
 #include <optional>
+
+using rapidjson_util::_;
 
 struct Address {
     std::string street;
@@ -26,15 +28,16 @@ struct Customer {
     std::vector<OrderItem> items;   
     bool isActive;
 };
- 
+
+
 /**
  * Address member mappings:
  *   street   -> "St"     (remapped)
- *   city     -> "city"   (preserved via __as_is__)
+ *   city     -> "city"   (preserved via _)
  *   zipCode  -> "ZIP"    (remapped)
  */
-RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS(Address, ((street, "St"),            // create alias of street for St
-                                                     (city,   __as_is__),       // Preserves "city" as JSON key
+RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS(Address, ((street, "St"),    // create alias of street for St
+                                                     (city,   _),       // Preserves "city" as JSON key
                                                      (zipCode, "ZIP")))
 
 /**
@@ -52,14 +55,14 @@ RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS(OrderItem, ((productId, "id"),
  *   firstName -> "name"      (remapped)
  *   lastName  -> "surname"   (remapped)
  *   address   -> "addr"      (remapped)
- *   items     -> "items"     (preserved via __as_is__)
- *   isActive  -> "isActive"  (preserved via __as_is__)
+ *   items     -> "items"     (preserved via _)
+ *   isActive  -> "isActive"  (preserved via _)
  */
 RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS(Customer, ((firstName, "name"), 
                                                       (lastName, "surname"), 
                                                       (address,  "addr"),
-                                                      (items,    __as_is__),   
-                                                      (isActive, __as_is__)));
+                                                      (items,    _),   
+                                                      (isActive, _)));
 
 
 void marshal() {
