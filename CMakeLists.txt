@@ -9,9 +9,9 @@ set(CMAKE_CXX_STANDARD 17)            # Require C++17
 set(CMAKE_CXX_STANDARD_REQUIRED ON)   
 set(CMAKE_CXX_EXTENSIONS OFF)        
 
-add_executable(rapidjsUtilMarshal marshal_example.cpp)
-add_executable(rapidjsUtilUnmarshal unmarshal_example.cpp)
-add_executable(rapidjsUtilAlias alias_example.cpp)
+add_executable(rapidjsUtilMarshal "${CMAKE_CURRENT_SOURCE_DIR}/examples/marshal_example.cpp")
+add_executable(rapidjsUtilUnmarshal "${CMAKE_CURRENT_SOURCE_DIR}/examples/unmarshal_example.cpp")
+add_executable(rapidjsUtilAlias "${CMAKE_CURRENT_SOURCE_DIR}/examples/alias_example.cpp")
  
 # Download and build rapidjsON if not found
 find_package(RapidJSON CONFIG QUIET)

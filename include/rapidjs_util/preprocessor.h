@@ -439,311 +439,311 @@ inline detail::PlaceHolder _;
 }  // namespace rapidjson_util 
 
 
-#define RAPIDJSON_UTIL_CAT(a, b, ...) RAPIDJSON_UTIL_CAT_I(a, b)
-#define RAPIDJSON_UTIL_CAT_I(a, b) RAPIDJSON_UTIL_CAT_II(a, b)
-#define RAPIDJSON_UTIL_CAT_II(a, b) a ## b
+#define RAPIDJSON_UTIL_PP_CAT(a, b, ...) RAPIDJSON_UTIL_PP_CAT_I(a, b)
+#define RAPIDJSON_UTIL_PP_CAT_I(a, b) RAPIDJSON_UTIL_PP_CAT_II(a, b)
+#define RAPIDJSON_UTIL_PP_CAT_II(a, b) a ## b
 
 
-#define RAPIDJSON_UTIL_STRINGIFY(x) RAPIDJSON_UTIL_STRINGIFY_I(x)
-#define RAPIDJSON_UTIL_STRINGIFY_I(x) #x
+#define RAPIDJSON_UTIL_PP_STRINGIFY(x) RAPIDJSON_UTIL_PP_STRINGIFY_I(x)
+#define RAPIDJSON_UTIL_PP_STRINGIFY_I(x) #x
 
 
-#define RAPIDJSON_UTIL_UNPACK(...) __VA_ARGS__
+#define RAPIDJSON_UTIL_PP_UNPACK(...) __VA_ARGS__
 
 
-#define RAPIDJSON_UTIL_EXPAND(x) x
+#define RAPIDJSON_UTIL_PP_EXPAND(x) x
 
 
-#define RAPIDJSON_UTIL_CALL(F, C, x) F(C, x)
+#define RAPIDJSON_PP_UTIL_CALL(F, C, x) F(C, x)
 
-#define RAPIDJSON_UTIL_FOR_EACH_0(F, C) static_assert(false, "Members to be described cannot be empty.");
-#define RAPIDJSON_UTIL_FOR_EACH_1(F, C, x) RAPIDJSON_UTIL_CALL(F, C, x)
-#define RAPIDJSON_UTIL_FOR_EACH_2(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_1(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_3(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_2(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_4(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_3(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_5(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_4(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_6(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_5(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_7(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_6(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_8(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_7(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_9(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_8(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_10(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_9(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_11(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_10(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_12(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_11(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_13(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_12(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_14(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_13(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_15(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_14(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_16(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_15(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_17(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_16(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_18(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_17(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_19(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_18(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_20(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_19(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_21(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_20(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_22(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_21(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_23(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_22(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_24(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_23(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_25(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_24(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_26(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_25(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_27(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_26(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_28(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_27(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_29(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_28(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_30(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_29(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_31(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_30(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_32(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_31(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_33(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_32(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_34(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_33(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_35(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_34(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_36(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_35(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_37(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_36(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_38(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_37(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_39(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_38(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_40(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_39(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_41(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_40(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_42(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_41(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_43(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_42(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_44(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_43(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_45(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_44(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_46(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_45(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_47(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_46(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_48(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_47(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_49(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_48(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_50(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_49(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_51(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_50(F, C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_FOR_EACH_52(F, C, x, ...) RAPIDJSON_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_FOR_EACH_51(F, C, __VA_ARGS__))
-
-
-#define RAPIDJSON_UTIL_EXTRACT(_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32, _33, _34, _35, _36, _37, _38, _39, _40,  _41, _42, _43, _44, _45, _46, _47, _48, _49, _50, _51, _52, V, ...) V
+#define RAPIDJSON_UTIL_PP_FOR_EACH_0(F, C) static_assert(false, "Members to be described cannot be empty.");
+#define RAPIDJSON_UTIL_PP_FOR_EACH_1(F, C, x) RAPIDJSON_PP_UTIL_CALL(F, C, x)
+#define RAPIDJSON_UTIL_PP_FOR_EACH_2(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_1(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_3(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_2(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_4(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_3(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_5(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_4(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_6(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_5(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_7(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_6(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_8(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_7(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_9(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_8(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_10(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_9(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_11(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_10(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_12(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_11(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_13(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_12(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_14(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_13(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_15(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_14(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_16(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_15(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_17(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_16(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_18(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_17(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_19(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_18(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_20(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_19(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_21(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_20(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_22(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_21(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_23(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_22(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_24(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_23(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_25(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_24(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_26(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_25(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_27(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_26(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_28(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_27(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_29(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_28(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_30(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_29(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_31(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_30(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_32(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_31(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_33(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_32(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_34(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_33(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_35(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_34(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_36(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_35(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_37(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_36(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_38(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_37(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_39(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_38(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_40(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_39(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_41(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_40(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_42(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_41(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_43(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_42(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_44(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_43(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_45(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_44(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_46(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_45(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_47(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_46(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_48(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_47(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_49(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_48(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_50(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_49(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_51(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_50(F, C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_FOR_EACH_52(F, C, x, ...) RAPIDJSON_PP_UTIL_CALL(F, C, x),  RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_FOR_EACH_51(F, C, __VA_ARGS__))
 
 
-#define RAPIDJSON_UTIL_FOR_EACH(F,  ...)                                                                                 \
-      RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_EXTRACT(__VA_ARGS__,                                    \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_52,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_51,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_50,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_49,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_48,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_47,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_46,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_45,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_44,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_43,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_42,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_41,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_40,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_39,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_38,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_37,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_36,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_35,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_34,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_33,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_32,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_31,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_30,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_29,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_28,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_27,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_26,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_25,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_24,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_23,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_22,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_21,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_20,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_19,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_18,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_17,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_16,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_15,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_14,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_13,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_12,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_11,                             \
-																 RAPIDJSON_UTIL_FOR_EACH_10,                             \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_9,                              \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_8,                              \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_7,                              \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_6,                              \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_5,                              \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_4,                              \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_3,                              \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_2,                              \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_1,                              \
-                                                                 RAPIDJSON_UTIL_FOR_EACH_0))(F, __VA_ARGS__))   
-
-#define RAPIDJSON_UTIL_STRIP_COMMAS_0()
-#define RAPIDJSON_UTIL_STRIP_COMMAS_1(x) x
-#define RAPIDJSON_UTIL_STRIP_COMMAS_2(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_1(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_3(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_2(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_4(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_3(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_5(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_4(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_6(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_5(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_7(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_6(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_8(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_7(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_9(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_8(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_10(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_9(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_11(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_10(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_12(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_11(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_13(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_12(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_14(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_13(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_15(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_14(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_16(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_15(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_17(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_16(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_18(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_17(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_19(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_18(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_20(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_19(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_21(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_20(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_22(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_21(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_23(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_22(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_24(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_23(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_25(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_24(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_26(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_25(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_27(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_26(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_28(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_27(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_29(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_28(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_30(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_29(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_31(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_30(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_32(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_31(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_33(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_32(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_34(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_33(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_35(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_34(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_36(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_35(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_37(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_36(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_38(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_37(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_39(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_38(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_40(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_39(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_41(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_40(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_42(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_41(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_43(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_42(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_44(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_43(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_45(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_44(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_46(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_45(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_47(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_46(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_48(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_47(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_49(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_48(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_50(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_49(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_51(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_50(__VA_ARGS__))
-#define RAPIDJSON_UTIL_STRIP_COMMAS_52(x, ...) RAPIDJSON_UTIL_EXPAND(x RAPIDJSON_UTIL_STRIP_COMMAS_51(__VA_ARGS__))
-
-#define RAPIDJSON_UTIL_STRIP_COMMAS(...)                                                                           \
-      RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_EXTRACT(__VA_ARGS__, ~,                           \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_52,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_51,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_50,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_49,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_48,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_47,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_46,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_45,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_44,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_43,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_42,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_41,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_40,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_39,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_38,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_37,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_36,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_35,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_34,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_33,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_32,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_31,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_30,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_29,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_28,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_27,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_26,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_25,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_24,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_23,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_22,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_21,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_20,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_19,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_18,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_17,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_16,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_15,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_14,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_13,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_12,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_11,                   \
-																 RAPIDJSON_UTIL_STRIP_COMMAS_10,                   \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_9,                    \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_8,                    \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_7,                    \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_6,                    \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_5,                    \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_4,                    \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_3,                    \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_2,                    \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_1,                    \
-                                                                 RAPIDJSON_UTIL_STRIP_COMMAS_0))(__VA_ARGS__))   
+#define RAPIDJSON_UTIL_PP_EXTRACT(_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32, _33, _34, _35, _36, _37, _38, _39, _40,  _41, _42, _43, _44, _45, _46, _47, _48, _49, _50, _51, _52, V, ...) V
 
 
+#define RAPIDJSON_UTIL_PP_FOR_EACH(F,  ...)                                                                                 \
+      RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_EXTRACT(__VA_ARGS__,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_52,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_51,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_50,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_49,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_48,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_47,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_46,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_45,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_44,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_43,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_42,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_41,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_40,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_39,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_38,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_37,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_36,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_35,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_34,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_33,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_32,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_31,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_30,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_29,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_28,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_27,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_26,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_25,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_24,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_23,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_22,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_21,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_20,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_19,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_18,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_17,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_16,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_15,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_14,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_13,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_12,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_11,                             \
+																 RAPIDJSON_UTIL_PP_FOR_EACH_10,                             \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_9,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_8,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_7,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_6,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_5,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_4,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_3,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_2,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_1,                              \
+                                                                 RAPIDJSON_UTIL_PP_FOR_EACH_0))(F, __VA_ARGS__))   
 
-#define RAPIDJSON_UTIL_ASSERT_IS_SERIALIZABLE(C, member) \
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_0()
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_1(x) x
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_2(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_1(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_3(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_2(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_4(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_3(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_5(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_4(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_6(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_5(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_7(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_6(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_8(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_7(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_9(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_8(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_10(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_9(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_11(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_10(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_12(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_11(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_13(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_12(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_14(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_13(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_15(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_14(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_16(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_15(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_17(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_16(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_18(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_17(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_19(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_18(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_20(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_19(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_21(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_20(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_22(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_21(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_23(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_22(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_24(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_23(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_25(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_24(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_26(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_25(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_27(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_26(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_28(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_27(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_29(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_28(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_30(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_29(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_31(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_30(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_32(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_31(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_33(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_32(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_34(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_33(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_35(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_34(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_36(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_35(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_37(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_36(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_38(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_37(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_39(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_38(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_40(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_39(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_41(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_40(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_42(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_41(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_43(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_42(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_44(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_43(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_45(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_44(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_46(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_45(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_47(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_46(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_48(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_47(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_49(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_48(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_50(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_49(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_51(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_50(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS_52(x, ...) RAPIDJSON_UTIL_PP_EXPAND(x RAPIDJSON_UTIL_PP_STRIP_COMMAS_51(__VA_ARGS__))
+
+#define RAPIDJSON_UTIL_PP_STRIP_COMMAS(...)                                                                           \
+      RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_EXTRACT(__VA_ARGS__, ~,                     \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_52,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_51,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_50,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_49,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_48,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_47,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_46,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_45,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_44,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_43,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_42,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_41,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_40,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_39,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_38,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_37,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_36,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_35,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_34,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_33,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_32,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_31,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_30,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_29,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_28,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_27,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_26,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_25,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_24,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_23,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_22,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_21,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_20,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_19,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_18,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_17,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_16,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_15,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_14,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_13,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_12,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_11,                   \
+																 RAPIDJSON_UTIL_PP_STRIP_COMMAS_10,                   \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_9,                    \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_8,                    \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_7,                    \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_6,                    \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_5,                    \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_4,                    \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_3,                    \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_2,                    \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_1,                    \
+                                                                 RAPIDJSON_UTIL_PP_STRIP_COMMAS_0))(__VA_ARGS__))   
+
+
+
+#define RAPIDJSON_UTIL_PP_ASSERT_IS_SERIALIZABLE(C, member) \
         static_assert(rapidjson_util::detail::is_json_serializable_v<rapidjson_util::detail::member_type_t<decltype(&C::member)>>, "The member '" #member  "' type must be non-const and compatible with JSON.");
 
-#define RAPIDJSON_UTIL_ASSERT_MEMBERS_ARE_SERIALIZABLE(C, members) \
-        RAPIDJSON_UTIL_STRIP_COMMAS(RAPIDJSON_UTIL_FOR_EACH(RAPIDJSON_UTIL_ASSERT_IS_SERIALIZABLE, C, RAPIDJSON_UTIL_UNPACK members))
+#define RAPIDJSON_UTIL_PP_ASSERT_MEMBERS_ARE_SERIALIZABLE(C, members) \
+        RAPIDJSON_UTIL_PP_STRIP_COMMAS(RAPIDJSON_UTIL_PP_FOR_EACH(RAPIDJSON_UTIL_PP_ASSERT_IS_SERIALIZABLE, C, RAPIDJSON_UTIL_PP_UNPACK members))
 
 
-#define RAPIDJSON_UTIL_MEMBER_META(C, member)                                                    \
-	[]{ struct rapidjsonUtilDesc {                                                               \
-             static constexpr auto pointer() noexcept { return &C::member; }                     \
-             static constexpr auto name() noexcept { return RAPIDJSON_UTIL_STRINGIFY(member); }  \
+#define RAPIDJSON_UTIL_PP_MEMBER_META(C, member)                                                    \
+	[]{ struct rapidjsonUtilDesc {                                                                  \
+             static constexpr auto pointer() noexcept { return &C::member; }                        \
+             static constexpr auto name() noexcept { return RAPIDJSON_UTIL_PP_STRINGIFY(member); }  \
     }; return rapidjsonUtilDesc{}; }  () 
 
-#define RAPIDJSON_UTIL_DESCRIBE_MEMBERS_IMPL(C, members)  template<> struct rapidjson_util::detail::Descriptor<C> { \
-     	static constexpr bool is_describable = true;                                                                \
-        static constexpr auto member_descriptors = make_typelist(                                                   \
-                       RAPIDJSON_UTIL_FOR_EACH(RAPIDJSON_UTIL_MEMBER_META, C, RAPIDJSON_UTIL_UNPACK members));      \
+#define RAPIDJSON_UTIL_PP_DESCRIBE_MEMBERS_IMPL(C, members)  template<> struct rapidjson_util::detail::Descriptor<C> {       \
+     	static constexpr bool is_describable = true;                                                                         \
+        static constexpr auto member_descriptors = make_typelist(                                                            \
+                       RAPIDJSON_UTIL_PP_FOR_EACH(RAPIDJSON_UTIL_PP_MEMBER_META, C, RAPIDJSON_UTIL_PP_UNPACK members));      \
         };
 
 
 
 #define RAPIDJSON_UTIL_DESCRIBE_MEMBERS(C, members)                                                                           \
         static_assert(std::is_class_v<C>, "RAPIDJSON_UTIL_DESCRIBE_MEMBERS should only be used with class or struct types");  \
-        RAPIDJSON_UTIL_ASSERT_MEMBERS_ARE_SERIALIZABLE(C, members)                                                            \
-        RAPIDJSON_UTIL_DESCRIBE_MEMBERS_IMPL(C, members)      
+        RAPIDJSON_UTIL_PP_ASSERT_MEMBERS_ARE_SERIALIZABLE(C, members)                                                         \
+        RAPIDJSON_UTIL_PP_DESCRIBE_MEMBERS_IMPL(C, members)      
 
 
 
-// Verify whether given aliases are string literals; C is unused (to satisfy RAPIDJSON_UTIL_FOR_EACH's interface).
-#define RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL(C, memAliasPair) RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_I(RAPIDJSON_UTIL_UNPACK memAliasPair)
-#define RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_I(...)           RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_II(__VA_ARGS__))
-#define RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL_II(member, alias) static_assert(rapidjson_util::detail::is_alias_or_placeholder_v<decltype(alias)>, "The alias of member '" #member "' must be a string literal");
+// Verify whether given aliases are string literals; C is unused (to satisfy RAPIDJSON_UTIL_PP_FOR_EACH's interface).
+#define RAPIDJSON_UTIL_PP_ASSERT_ALIAS_IS_STRING_LITERAL(C, memAliasPair) RAPIDJSON_UTIL_PP_ASSERT_ALIAS_IS_STRING_LITERAL_I(RAPIDJSON_UTIL_PP_UNPACK memAliasPair)
+#define RAPIDJSON_UTIL_PP_ASSERT_ALIAS_IS_STRING_LITERAL_I(...)           RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_ASSERT_ALIAS_IS_STRING_LITERAL_II(__VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_ASSERT_ALIAS_IS_STRING_LITERAL_II(member, alias) static_assert(rapidjson_util::detail::is_alias_or_placeholder_v<decltype(alias)>, "The alias of member '" #member "' must be a string literal");
 
-#define RAPIDJSON_UTIL_CHECK_ALIASES_ARE_STRING_LITERALS(C, memAliasPairs)  \
-        RAPIDJSON_UTIL_STRIP_COMMAS(RAPIDJSON_UTIL_FOR_EACH(RAPIDJSON_UTIL_ASSERT_ALIAS_IS_STRING_LITERAL, C, RAPIDJSON_UTIL_UNPACK memAliasPairs))
-
-
-#define RAPIDJSON_UTIL_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE(C, memAliasPair) RAPIDJSON_UTIL_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE_I(C, RAPIDJSON_UTIL_UNPACK memAliasPair)
-#define RAPIDJSON_UTIL_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE_I(C, ...)           RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE_II(C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE_II(C, member, alias) RAPIDJSON_UTIL_ASSERT_IS_SERIALIZABLE(C, member)
-
-#define RAPIDJSON_UTIL_ASSERT_MEMBERS_WITH_ALIAS_ARE_SERIALIZABLE(C, memAliasPairs)  \
-        RAPIDJSON_UTIL_STRIP_COMMAS(RAPIDJSON_UTIL_FOR_EACH(RAPIDJSON_UTIL_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE, C, RAPIDJSON_UTIL_UNPACK memAliasPairs))
+#define RAPIDJSON_UTIL_PP_CHECK_ALIASES_ARE_STRING_LITERALS(C, memAliasPairs)  \
+        RAPIDJSON_UTIL_PP_STRIP_COMMAS(RAPIDJSON_UTIL_PP_FOR_EACH(RAPIDJSON_UTIL_PP_ASSERT_ALIAS_IS_STRING_LITERAL, C, RAPIDJSON_UTIL_PP_UNPACK memAliasPairs))
 
 
-#define RAPIDJSON_UTIL_MEMBER_ALIAS_META(C, memAliasPairs) RAPIDJSON_UTIL_MEMBER_ALIAS_META_I(C, RAPIDJSON_UTIL_UNPACK memAliasPairs)
-#define RAPIDJSON_UTIL_MEMBER_ALIAS_META_I(C, ...)        RAPIDJSON_UTIL_EXPAND(RAPIDJSON_UTIL_MEMBER_ALIAS_META_II(C, __VA_ARGS__))
-#define RAPIDJSON_UTIL_MEMBER_ALIAS_META_II(C, member, alias)                 \
+#define RAPIDJSON_UTIL_PP_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE(C, memAliasPair) RAPIDJSON_UTIL_PP_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE_I(C, RAPIDJSON_UTIL_PP_UNPACK memAliasPair)
+#define RAPIDJSON_UTIL_PP_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE_I(C, ...)           RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE_II(C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE_II(C, member, alias) RAPIDJSON_UTIL_PP_ASSERT_IS_SERIALIZABLE(C, member)
+
+#define RAPIDJSON_UTIL_PP_ASSERT_MEMBERS_WITH_ALIAS_ARE_SERIALIZABLE(C, memAliasPairs)  \
+        RAPIDJSON_UTIL_PP_STRIP_COMMAS(RAPIDJSON_UTIL_PP_FOR_EACH(RAPIDJSON_UTIL_PP_ASSERT_MEMBER_WITH_ALIAS_IS_SERIALIZABLE, C, RAPIDJSON_UTIL_PP_UNPACK memAliasPairs))
+
+
+#define RAPIDJSON_UTIL_PP_MEMBER_ALIAS_META(C, memAliasPairs) RAPIDJSON_UTIL_PP_MEMBER_ALIAS_META_I(C, RAPIDJSON_UTIL_PP_UNPACK memAliasPairs)
+#define RAPIDJSON_UTIL_PP_MEMBER_ALIAS_META_I(C, ...)        RAPIDJSON_UTIL_PP_EXPAND(RAPIDJSON_UTIL_PP_MEMBER_ALIAS_META_II(C, __VA_ARGS__))
+#define RAPIDJSON_UTIL_PP_MEMBER_ALIAS_META_II(C, member, alias)              \
 	[]{ struct rapidjsonUtilDesc {                                            \
              static constexpr auto pointer() noexcept { return &C::member; }  \
-             static constexpr auto name() noexcept { return rapidjson_util::detail::alias_or_name<decltype(alias)>::choose(alias, RAPIDJSON_UTIL_STRINGIFY(member)); }   \
+             static constexpr auto name() noexcept { return rapidjson_util::detail::alias_or_name<decltype(alias)>::choose(alias, RAPIDJSON_UTIL_PP_STRINGIFY(member)); }   \
     }; return rapidjsonUtilDesc{}; }  () 
 
 
-#define RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS_IMPL(C, memAliasPairs)  template<> struct rapidjson_util::detail::Descriptor<C> {  \
-        static constexpr bool is_describable = true;                                                                                  \
-        static constexpr auto member_descriptors = make_typelist(                                                                     \
-                       RAPIDJSON_UTIL_FOR_EACH(RAPIDJSON_UTIL_MEMBER_ALIAS_META, C, RAPIDJSON_UTIL_UNPACK memAliasPairs));            \
+#define RAPIDJSON_UTIL_PP_DESCRIBE_MEMBERS_WITH_ALIAS_IMPL(C, memAliasPairs)  template<> struct rapidjson_util::detail::Descriptor<C> {  \
+        static constexpr bool is_describable = true;                                                                                     \
+        static constexpr auto member_descriptors = make_typelist(                                                                        \
+                       RAPIDJSON_UTIL_PP_FOR_EACH(RAPIDJSON_UTIL_PP_MEMBER_ALIAS_META, C, RAPIDJSON_UTIL_PP_UNPACK memAliasPairs));      \
         };
 
 #define RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS(C, memAliasPairs)                                                                     \
         static_assert(std::is_class_v<C>, "RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS should only be used with class or struct types");  \
-        RAPIDJSON_UTIL_CHECK_ALIASES_ARE_STRING_LITERALS(C, memAliasPairs)                                                               \
-        RAPIDJSON_UTIL_ASSERT_MEMBERS_WITH_ALIAS_ARE_SERIALIZABLE(C, memAliasPairs)                                                      \
-        RAPIDJSON_UTIL_DESCRIBE_MEMBERS_WITH_ALIAS_IMPL(C, memAliasPairs)    
+        RAPIDJSON_UTIL_PP_CHECK_ALIASES_ARE_STRING_LITERALS(C, memAliasPairs)                                                            \
+        RAPIDJSON_UTIL_PP_ASSERT_MEMBERS_WITH_ALIAS_ARE_SERIALIZABLE(C, memAliasPairs)                                                   \
+        RAPIDJSON_UTIL_PP_DESCRIBE_MEMBERS_WITH_ALIAS_IMPL(C, memAliasPairs)    
