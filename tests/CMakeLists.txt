@@ -24,7 +24,3 @@ target_include_directories(rapidjsUtilTest PRIVATE ${RapidJSON_INCLUDE_DIR} ${Ra
 target_link_libraries(rapidjsUtilTest GTest::gmock)
 
 add_dependencies(rapidjsUtilTest rapidjson)
-     
-if(MSVC)
-	target_compile_options(rapidjsUtilTest PRIVATE $<$<CONFIG:Debug>:/MD>)
-endif()

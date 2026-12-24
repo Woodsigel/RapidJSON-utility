@@ -1,5 +1,18 @@
 # RapidJSON Utility
 
+# 中文简介
+
+rapidjs_util 是一个基于RapidJSON的简易C++17工具，用于实现C++结构体与JSON之间的序列化与反序列化。其反射预处理器借鉴了Boost Describe库的设计，但进行了简化以降低使用难度并减少依赖项。可以满足大多数中小型项目 JSON 序列化应用场景的需求。
+
+## 特性
+
+- **简单的 API**：易于使用的 `marshal` 和 `unmarshal` 函数
+- **嵌套结构**：支持复杂的对象层次结构
+- **同构数组**：支持使用 `std::vector`、`std::list` 和 `std::array` 进行 JSON 同构数组序列化
+- **异构数组**：支持使用 `std::tuple` 进行 JSON 异构数组序列化
+- **JSON Null 值**：支持使用 `std::optional` 或 `std::shared_ptr` 表示 JSON null 值
+- **成员别名**：支持将类成员名称映射到不同的 JSON 键
+
 A simple C++17 JSON utility built on [RapidJSON](https://rapidjson.org/) that automatically serializes and deserializes C++ structs to JSON using member fields as keys. The reflection preprocessors in this utility are inspired by [Boost Describe library](https://www.boost.org/doc/libs/1_89_0/libs/describe/doc/html/describe.html), with simplifications for ease of use and reduced dependencies.
 
 ## Features
@@ -145,10 +158,3 @@ assert(config.credential == std::nullopt);
 ## Requirements
 -   C++17 or later
 -   RapidJSON library
-
-# 中文简介
-
-rapidjs_util 是一个基于RapidJSON的简易C++17工具，用于实现C++结构体与JSON之间的序列化与反序列化。其反射预处理器借鉴了Boost Describe库的设计，但进行了简化以降低使用难度并减少依赖项。可以满足大多数中小型项目 JSON 序列化应用场景的需求。
-
-Author: Liu Wu
-Mail: woodsliu856@gmail.com
