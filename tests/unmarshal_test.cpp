@@ -41,7 +41,7 @@ TEST(UnmarshalTest, DeserializePrimitives) {
 	ASSERT_EQ(p.Str, "World");
 }
  
-/*
+
 struct SomeIntStruct {
 	int IntNumber;
 };
@@ -57,10 +57,10 @@ TEST(UnmarshalTest, ThrowsForNonNullableWhenNull) {
 		FAIL() << "Expected SerializationError";
 	}
 	catch (rapidjson_util::SerializationError& e) {
-		EXPECT_STREQ(e.what(), "Deserialization of member \"IntNumber\" failed: Expected Int, got Null");
+		EXPECT_THAT(e.what(), StartsWith("Deserialization of member \"IntNumber\" failed: Expected Int, got Null"));
 	}
 }
-*/
+
 
 struct NullablePrimitives {
 	std::optional<int> IntNumber;

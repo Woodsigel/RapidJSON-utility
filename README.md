@@ -13,6 +13,10 @@ rapidjs_util 是一个基于RapidJSON的简易C++17工具，用于实现C++结�
 - **JSON Null 值**：支持使用 `std::optional` 或 `std::shared_ptr` 表示 JSON null 值
 - **成员别名**：支持将类成员名称映射到不同的 JSON 键
 
+# 安装
+
+rapidjs_util 是 header-only 的。只需将 rapidjs_util/include 复制到项目的 include 路径中即可。它的解析功能依赖 RapidJSON 库，请确保 RapidJSON 已在你的 include 路径中可用。
+
 # Introdution
 
 A simple C++17 JSON utility built on [RapidJSON](https://rapidjson.org/) that automatically serializes and deserializes C++ structs to JSON using member fields as keys. The reflection preprocessors in this utility are inspired by [Boost Describe library](https://www.boost.org/doc/libs/1_89_0/libs/describe/doc/html/describe.html), with simplifications for ease of use and reduced dependencies.
