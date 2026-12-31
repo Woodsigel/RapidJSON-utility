@@ -587,7 +587,7 @@ private:
 
 		bool isResizable()         const override { return resizer != nullptr && appender != nullptr; }
 		void resize(std::size_t newSize) override { items = resizer(newSize); }
-		std::size_t size() const override { return items.size(); }
+		std::size_t size() const override { refreshItemsIfStale(); return items.size(); }
 
 		Value& pendingItem() override { return pendingItemView; }
 		void appendPendingItem() override { appender(); stale = true; }

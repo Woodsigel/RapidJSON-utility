@@ -21,6 +21,7 @@
 #include <map>
 #include <stack>
 #include <functional>
+#include <mutex>
 
 #include "rapidjs_util/preprocessor.h"
 
@@ -338,14 +339,21 @@ private:
 };
 
 
-struct StateSpace {
+class StateSpace {
+public:
     /// A unique identifier for a state.
     using StateDescriptor = uint64_t;
 
     static StateDescriptor allocDescriptor() {
-        static std::atomic<StateDescriptor> counter{ kDeadState + 1 };
+        std::lock_guard<std::mutex> lock(counterMutex());
 
-        return counter.fetch_add(1, std::memory_order_relaxed);
+        static StateDescriptor counter{ kDeadState + 1 };
+
+        counter = (counter == std::numeric_limits<StateDescriptor>::max())
+            ? kDeadState + 1
+            : counter + 1;
+
+        return counter;
     }
 
     static bool isDeadState(StateSpace::StateDescriptor state) {
@@ -353,6 +361,12 @@ struct StateSpace {
     }
 
     static const StateDescriptor kDeadState = 0;
+
+private:
+    static std::mutex& counterMutex() {
+        static std::mutex mtx;
+        return mtx;
+    }
 };
 
 
@@ -595,7 +609,7 @@ public:
         liveStates = std::set<State>{ start };
     }
 
-    /// Events accepted by this NFA fragment when parsing JSON.
+    /// Events can be invoked on this NFA fragment when parsing JSON.
     bool Null()       { step(EventSymbol::Null); return !isHalted(); }
     bool Bool(bool b) { step(EventSymbol::Bool, b); return !isHalted(); }
     bool Int(int i)   { step(EventSymbol::Int, i); return !isHalted(); }

@@ -225,7 +225,7 @@ TEST_F(FragmentTest, MatchingEventDoesNotHalt) {
     ASSERT_THAT(f1.isHalted(), Eq(false));
 }
 
-TEST_F(FragmentTest, PreviewReturnsCorrectNextEvents) {
+TEST_F(FragmentTest, LookaheadReturnsCorrectNextEvents) {
     auto events = f1.lookahead();
 
     ASSERT_THAT(events, UnorderedElementsAre(EventSymbol::StartObject));
@@ -309,7 +309,7 @@ TEST_F(FragmentTest, UnionAllowsBothPaths) {
     ASSERT_THAT(f.isAccepting(), Eq(true));
 }
 
-TEST_F(FragmentTest, MergePreviewNextEventsAfterUnion) {
+TEST_F(FragmentTest, MergeLookaheadEventsAfterUnion) {
     auto f = f1 | f2;
 
     auto events = f.lookahead();
