@@ -120,24 +120,32 @@ struct function_traits<ReturnType(*)(Args...)>
     : function_traits<ReturnType(Args...)> {};
 
 // Member function pointer (const-qualified)
-template <typename C, typename ReturnType, typename... Args>
-struct function_traits<ReturnType(C::*)(Args...) const>
-    : function_traits<ReturnType(Args...)> {};
+template <typename ClassType, typename ReturnType, typename... Args>
+struct function_traits<ReturnType(ClassType ::*)(Args...) const>
+    : function_traits<ReturnType(Args...)> {
+    using owner_type = const ClassType &;
+};
 
 // Member function pointer (non-const)
-template <typename C, typename ReturnType, typename... Args>
-struct function_traits<ReturnType(C::*)(Args...)>
-    : function_traits<ReturnType(Args...)> {};
+template <typename ClassType, typename ReturnType, typename... Args>
+struct function_traits<ReturnType(ClassType::*)(Args...)>
+    : function_traits<ReturnType(Args...)> {
+    using owner_type = ClassType &;
+};
 
 // Member function pointer reference (const-qualified)
-template <typename C, typename ReturnType, typename... Args>
-struct function_traits<ReturnType(C::*&)(Args...) const>
-    : function_traits<ReturnType(C::*)(Args...) const> {};
+template <typename ClassType, typename ReturnType, typename... Args>
+struct function_traits<ReturnType(ClassType::*&)(Args...) const>
+    : function_traits<ReturnType(ClassType::*)(Args...) const> {
+    using owner_type = const ClassType &;
+};
 
 // Member function pointer reference (non-const)
-template <typename C, typename ReturnType, typename... Args>
-struct function_traits<ReturnType(C::*&)(Args...)>
-    : function_traits<ReturnType(C::*)(Args...)> {};
+template <typename ClassType, typename ReturnType, typename... Args>
+struct function_traits<ReturnType(ClassType::*&)(Args...)>
+    : function_traits<ReturnType(ClassType::*)(Args...)> {
+    using owner_type = ClassType &;
+};
 
 // std::function
 template <typename FunctionType>
