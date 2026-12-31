@@ -524,12 +524,12 @@ private:
         using TranEntry = TransitionTable::TransitionEntry;
         auto trans = _new.transitions.findByTo(_new.accepting);
 
-        // Remove old transitions whose destination is _new.start.
+        // Remove old transitions whose destination is _new.accepting.
         for (const auto& [k, v] : trans) {
             _new.transitions.removeTransition(k.first, k.second);
         }
 
-        // Reinsert them with _old.start as the new destination.
+        // Reinsert them with _old.accepting as the new destination.
         for (auto& [k, v] : trans) {
             auto [from, sym] = k;
             auto [s1, s2, cb] = v;
