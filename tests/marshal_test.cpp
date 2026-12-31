@@ -7,7 +7,6 @@
 #include "rapidjs_util/util.h"
 
 
-
 #define ASSERT_JSON_STREQ(actual, expect) \
     ASSERT_STREQ(actual.c_str(), removeWhitespaceOutsideQuotes(expect).c_str())
 	

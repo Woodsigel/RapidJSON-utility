@@ -1,4 +1,4 @@
-// Copyright (C) 2025 Liu Wu. All rights reserved.
+// Copyright (C) 2025-2026 Liu Wu. All rights reserved.
 //
 // Licensed under the zlib License (the "License"); you may not use this file except
 // in compliance with the License. You may obtain a copy of the License at
@@ -15,9 +15,12 @@
 #include <rapidjson/writer.h>
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/document.h>
+#include <rapidjson/cursorstreamwrapper.h>
 #include <stdexcept>
 #include <string_view>
+
 #include "rapidjs_util/value.h"
+#include "rapidjs_util/nfa.h"
 
 namespace rapidjson_util {
 
@@ -89,11 +92,12 @@ public:
  */
 class MemberNotFoundError : public SerializationError {
 public:
-    MemberNotFoundError(std::string_view member)
+    MemberNotFoundError(std::string_view member, std::string_view context)
         : SerializationError(
-            std::string("JSON doesn't match the struct -- required field \"")
+            std::string("JSON doesn't match the struct, required field \"")
             .append(member)
-            .append("\" not found")) { }
+            .append("\" not found")
+            .append(context)) { }
 };
 
 
@@ -102,38 +106,28 @@ public:
  */
 class TypeMismatchError : public SerializationError {
 public:
-    TypeMismatchError(std::string_view what)
-        : SerializationError(what.data()) { }
-};
-
-
-/**
- * @brief Exception thrown when JSON array size doesn't match the array size of structs
- */
-class ArrayLengthMismatchError : public SerializationError {
-public:
-    ArrayLengthMismatchError(std::string_view what)
-        : SerializationError(what.data()) { }
+    TypeMismatchError(std::string_view what, std::string_view context)
+        : SerializationError(std::string(what).append(context)) { }
 };
 
 
 /**
  * @brief Exception thrown when the JSON input has invalid syntax
  */
-class InvalidJsonError : public std::runtime_error {
+class InvalidJsonError : public SerializationError {
 public:
-    InvalidJsonError(std::string_view what) 
-        : std::runtime_error(std::string(what)) { }
+    InvalidJsonError(std::string_view what, std::string_view context)
+        : SerializationError(std::string(what).append(context)) { }
 };
 
 
 /**
  * @brief Exception thrown when attempting to parse an empty JSON string
  */
-class EmptyJsonStringError : public std::runtime_error {
+class EmptyJsonStringError : public SerializationError {
 public:
     EmptyJsonStringError() 
-        : std::runtime_error("The JSON string to be parsed is empty") { }
+        : SerializationError("The JSON string to be parsed is empty") { }
 };
 
 
@@ -149,190 +143,583 @@ public:
 
 namespace detail {
 
-
-template<typename Exception>
-void THROW_EXCEPTION_IF(bool condition, Exception&& exception) {
-    if (condition)
-        throw std::forward<Exception>(exception);
-}
-
-
-enum class QueryType {
-    IsInt,
-    IsUint,
-    IsInt64,
-    IsUint64,
-    IsFloat,
-    IsDouble,
-    IsBool,
-    IsString,
-    IsObject,
-    IsArray
+struct ErrDiagnostic {
+    std::set<EventSymbol> expect;
+    EventSymbol actual;
+    std::string currentKey;
 };
 
-
-class TypeValidator {
+class ErrorThrower {
 public:
-    static void validate(const rapidjson::Value& value, QueryType type) {
-#define RAPIDJSON_VALUE_VALIDATE(value, query, expectedType)												        \
-		    if(!value. ## query())																					\
-			    throw TypeMismatchError(std::string("Expected ") + expectedType + ", got " + getTypeFrom(value));
+    ErrorThrower(std::string_view json, size_t _column, size_t _line, size_t _offset):
+        col(_column), line(_line), offset(_offset)
+    {
+        size_t lineEnd = json.find('\n', offset);   
+        if (lineEnd == std::string_view::npos)
+            lineEnd = json.size();
 
-        switch (type) {
-        case QueryType::IsInt:    RAPIDJSON_VALUE_VALIDATE(value, IsInt,    "Int");    break;
-        case QueryType::IsUint:   RAPIDJSON_VALUE_VALIDATE(value, IsUint,   "Uint");   break;
-        case QueryType::IsInt64:  RAPIDJSON_VALUE_VALIDATE(value, IsInt64,  "Int64");  break;
-        case QueryType::IsUint64: RAPIDJSON_VALUE_VALIDATE(value, IsUint64, "Uint64"); break;
-        case QueryType::IsFloat:  RAPIDJSON_VALUE_VALIDATE(value, IsFloat,  "Float");  break;
-        case QueryType::IsDouble: RAPIDJSON_VALUE_VALIDATE(value, IsDouble, "Double"); break;
-        case QueryType::IsBool:   RAPIDJSON_VALUE_VALIDATE(value, IsBool,   "Bool");   break;
-        case QueryType::IsString: RAPIDJSON_VALUE_VALIDATE(value, IsString, "String"); break;
-        case QueryType::IsArray:  RAPIDJSON_VALUE_VALIDATE(value, IsArray,  "Array");  break;
-        case QueryType::IsObject: RAPIDJSON_VALUE_VALIDATE(value, IsObject, "Object"); break;
-        }
+        size_t start = (col > contextRadius)
+            ? offset - contextRadius
+            : offset - col;
+        size_t end = std::min(offset + contextRadius, lineEnd);
 
-#undef RAPIDJSON_VALUE_VALIDATE
+        context = json.substr(start, end - start);
+        // Strip tabs from the context 
+        for (char& c : context) if (c == '\t') c = ' ';
+    }
+
+    void throwOnError(rapidjson::ParseErrorCode err, const ErrDiagnostic& diagnostic) {
+        using namespace rapidjson;
+        if (err == kParseErrorTermination)
+            doThrowOnTermination(diagnostic);
+
+        if (err == kParseErrorDocumentEmpty)
+            throw EmptyJsonStringError{};
+
+        throw InvalidJsonError("The provided JSON text has invalid syntax", fmtContextErrMsg());
     }
 
 private:
-    static std::string getTypeFrom(const rapidjson::Value& value) {
-        if (value.IsNumber()) {
-            if (value.IsInt())    return "Int";
-            if (value.IsUint())   return "Uint";
-            if (value.IsInt64())  return "Int64";
-            if (value.IsUint64()) return "Uint64";
-            if (value.IsDouble()) return "Double";
-            if (value.IsFloat())  return "Float";
-            return "Number";
+    void doThrowOnTermination(const ErrDiagnostic& diagnostic) {
+        auto expect = diagnostic.expect;
+        auto actual = diagnostic.actual;
+        auto currentKey = diagnostic.currentKey;
+
+        if (expect.empty())
+            throw SerializationError("Serialize JSON string to struct failed: Terminate " + fmtContextErrMsg());
+
+        if (expect.size() == 1 && expect.begin()->isKeySymbol()) {
+            auto key = *expect.begin();
+            throw MemberNotFoundError(key.getKeyName(), fmtContextErrMsg());
         }
 
-        if (value.IsNull())    return "Null";
-        if (value.IsBool())    return "Boolean";
-        if (value.IsObject())  return "Object";
-        if (value.IsArray())   return "Array";
-        if (value.IsString())  return "String";
-        return "Unknown";
+        std::string errMsg;
+        errMsg += "Deserialization of member \"" + currentKey + "\" failed: ";
+        errMsg += "Expected " + expectTypes(expect) + ", ";
+        errMsg += "got " + getEventText(actual) + ",";
+
+        throw TypeMismatchError(errMsg, fmtContextErrMsg());
     }
+
+    std::string expectTypes(const std::set<EventSymbol>& expect) {
+        assert(!expect.empty());
+
+        // Single expected type: no separator or "or" needed
+        if (expect.size() == 1)
+            return getEventText(*expect.begin());
+
+        std::string result;
+        auto it = expect.begin();
+        auto last = std::prev(expect.end());   // points to the last element
+
+        // First element
+        result += getEventText(*it);
+        ++it;
+
+        // Middle elements: comma-separated
+        for (; it != last; ++it) {
+            result += ", " + getEventText(*it);
+        }
+
+        // Last element: joined with " or " instead of a comma
+        result += " or " + getEventText(*it);
+        return result;
+    }
+
+    std::string getEventText(EventSymbol s) {
+        if (s.isKeySymbol())
+            return "a member name \"" + s.getKeyName() + "\"";
+
+        if (s == EventSymbol::StartObject) return "Object";
+        if (s == EventSymbol::EndObject)   return "'}' (End Of Object)";
+        if (s == EventSymbol::StartArray)  return "Array";
+        if (s == EventSymbol::EndArray)    return "']' (End of Array)";
+        if (s == EventSymbol::Null)        return "Null";
+        if (s == EventSymbol::Bool)        return "Bool";
+        if (s == EventSymbol::Int)         return "Int";
+        if (s == EventSymbol::Uint)        return "Uint";
+        if (s == EventSymbol::Int64)       return "Int64";
+        if (s == EventSymbol::Uint64)      return "Uint64";
+        if (s == EventSymbol::Double)      return "Double";
+        if (s == EventSymbol::String)      return "String";
+
+        assert(false); return "";
+    }
+
+    std::string fmtContextErrMsg() {
+        std::string contextErrMsg = " at line " + std::to_string(line)
+            + ", column " + std::to_string(col) + " near \n" + context;
+
+        return contextErrMsg;
+    }
+
+    size_t contextRadius = 20;
+    size_t col;
+    size_t line;
+    size_t offset;
+    std::string context;
 };
 
+/**
+ * @brief Builds a Nondeterministic Finite Automaton (NFA) from the structure of
+ *        an object, so that the automaton can recognize valid JSON inputs
+ *        conforming to that structure.
+ *
+ * Note: JSON itself is a context-free language and cannot, in general, be
+ * recognized by an NFA. However, for a *predefined* schema, the matching
+ * JSON documents form a regular language: the schema fixes a finite
+ * sequence of keys, nested objects, and arrays with a fixed shape or a
+ * repeated element pattern. Consequently, an NFA can be constructed
+ * specifically for that schema and used to recognize matching inputs during
+ * parsing.
+ */
+class NFABuilder {
+public:
+    NFABuilder(Value _root) : root(std::move(_root)) {
+        assert(root.isObject());
+    }
+
+    /**
+      * @brief Builds and returns the NFA that recognizes the event sequence
+      *        corresponding to the root Value.
+      *
+      * As events are matched by the automaton, the callbacks attached to the
+      * transitions are invoked, writing the parsed JSON values into the root
+      * Value object. The root Value object then propagate the values into the
+      * target struct through their member pointers.
+      *
+      * @return A reference to the constructed NFA
+      */
+    Fragment& buildNFA() {
+        nfa = buildNFAFragment(root);
+        return nfa;
+    }
+
+private:
+    Fragment buildNFAFragment(Value& v) {
+
+        if (v.isPrimitive()) {
+            auto p = v.asPrimitive();
+            return buildNFAFragment(p);
+        }
+        else if (v.isObject()) {
+            auto o = v.asObject();
+            return buildNFAFragment(o);
+        }
+        else if (v.isArray()) {
+            auto a = v.asArray();
+            return buildNFAFragment(a);
+        }
+        else
+            assert(false); return Fragment{};
+    }
+
+    Fragment buildNFAFragment(Value::PrimitiveType p) {
+        Fragment result;
+
+        buildPrimitiveFragment(p, result);
+
+        if (p.canBeNone())
+            result |= mkFrag(EventSymbol::Null,
+                [p]() mutable
+                { p.setNone(); });
+
+        return result;
+    }
+
+    Fragment buildNFAFragment(Value::ObjectType object) {
+        Fragment result = mkFrag(EventSymbol::StartObject);
+
+        buildObjectBodyFragment(object, result);
+
+        result += mkFrag(EventSymbol::EndObject);
+
+        if (object.canBeNone())
+            result |= mkFrag(EventSymbol::Null, [object]() mutable {object.setNone(); });
+
+        return result;
+    }
+
+    Fragment buildNFAFragment(Value::ArrayType array) {
+        Fragment result = mkFrag(EventSymbol::StartArray);
+
+        buildArrayBodyFragment(array, result);
+
+        result += mkFrag(EventSymbol::EndArray);
+
+        if (array.canBeNone())
+            result |= mkFrag(EventSymbol::Null, [array]() mutable {array.setNone(); });
+
+        return result;
+    }
+
+private:
+    void buildPrimitiveFragment(Value::PrimitiveType p, Fragment& result) {
+        if (p.isBool())
+            result = mkFrag(EventSymbol::Bool,
+                [p](bool b) mutable
+                { p.setBool(b); });
+
+        else if (p.isInt())
+            result = mkFrag(EventSymbol::Int,
+                [p](int v) mutable
+                { p.setInt(v); })
+            | mkFrag(EventSymbol::Uint,
+                [p](unsigned v) mutable
+                { p.setInt(static_cast<int>(v)); });
+
+        else if (p.isUint())
+            result = mkFrag(EventSymbol::Uint,
+                [p](unsigned v) mutable
+                { p.setUint(v); });
+
+        else if (p.isInt64())
+            result = mkFrag(EventSymbol::Int64,
+                [p](int64_t v) mutable
+                { p.setInt64(v); })
+            | mkFrag(EventSymbol::Uint64,
+                [p](uint64_t v) mutable
+                { p.setInt64(static_cast<int64_t>(v)); });
+
+        else if (p.isUint64())
+            result = mkFrag(EventSymbol::Uint64,
+                [p](uint64_t v) mutable
+                { p.setUint64(v); })
+            | mkFrag(EventSymbol::Uint,
+                [p](unsigned v) mutable
+                { p.setUint64(static_cast<uint64_t>(v)); });
+
+        else if (p.isFloat())
+            result = mkFrag(EventSymbol::Double,
+                [p](double v) mutable
+                { p.setFloat(static_cast<float>(v)); });
+
+        else if (p.isDouble())
+            result = mkFrag(EventSymbol::Double,
+                [p](double v) mutable
+                { p.setDouble(v); });
+
+        else if (p.isString())
+            result = mkFrag(EventSymbol::String,
+                [p](std::string_view v) mutable
+                { p.setString(v); });
+
+        else
+            assert(false);
+    }
+
+    void buildObjectBodyFragment(Value::ObjectType object, Fragment& result) {
+        if (object.isNone())
+            object.reinit();
+
+        for (auto& member : object) {
+            auto& name = member.name();
+            auto& value = member.value();
+
+            result += mkFrag(EventSymbol::key(name));
+            result += buildNFAFragment(value);
+        }
+    }
+
+    void buildArrayBodyFragment(Value::ArrayType array, Fragment& result) {
+        if (array.isNone())
+            array.reinit();
+
+        if (!array.isResizable()) {
+            for (auto& item : array)
+                result += buildNFAFragment(item);
+
+            return;
+        }
+
+        // Clear the underlying array.
+        array.resize(0);
+
+        // The reference to the pending item holder of the underlying array
+        Value& pendingItemHolder = array.pendingItem();
+
+        // Build an NFA fragment that uses the regex Kleene star operation
+        // to match a variable-length array
+        auto repeat = buildNFAFragment(pendingItemHolder);
+        repeat = repeat.star();
+        repeat.onMatch(makeAppendOnMatch(array, repeat));
+
+        result += repeat;
+    }
+
+    template<typename Callback = std::nullptr_t>
+    Fragment mkFrag(EventSymbol symbol, Callback cb = nullptr) {
+        return Fragment(symbol, EventCallback{ cb });
+    }
+
+    /**
+     * A variable-length array is matched with `*`. After each element is parsed,
+     * the callback appends the pending item into the underlying array. If the 
+     * pending item has become `none`, its backing object memory was released and member 
+     * pointers are dangling; the callback reinits it and rewires it into the NFA.
+     */
+    std::function<void()> makeAppendOnMatch(Value::ArrayType array, Fragment& repeat) {
+        // Star (`*`) may match zero occurrences; skip the first zero-length match.
+        bool  firstTime = true;
+        return[this, array, repeat, firstTime]() mutable {
+            if (firstTime) {
+                firstTime = false;
+                return;
+            }
+
+            array.appendPendingItem();
+
+            // If pendingPlaceHolder is none, its backing object has been released and its
+            // member pointers are dangling. Reinit it, rebuild the corresponding fragment,
+            // and replace the old fragment in the NFA accordingly.
+            auto &pendingPlaceHolder = array.pendingItem();
+            if (pendingPlaceHolder.isNone()) {
+                pendingPlaceHolder.reinit();
+
+                Fragment oldRepeat = repeat;
+                Fragment newRepeat = buildNFAFragment(pendingPlaceHolder).star();
+
+                replaceFragment(nfa, oldRepeat, newRepeat);
+
+                repeat = newRepeat;
+            }
+
+        };
+    }
+
+    void replaceFragment(Fragment& target, const Fragment& _old, Fragment& _new) {
+        rewireFragmentEntryExit(_old, _new);
+        unpatch(target, _old);
+        patch(target, _new);
+        target.liveStates = { _new.start };
+    }
+
+    void rewireFragmentEntryExit(const Fragment& _old, Fragment& _new) {
+        rewireEntry(_old, _new);
+        rewireExit(_old, _new);
+    }
+
+    void rewireEntry(const Fragment& _old, Fragment& _new) {
+        using TranEntry = TransitionTable::TransitionEntry;
+        auto trans = _new.transitions.findByFrom(_new.start);
+
+        // Remove old transitions whose source is _new.start.
+        for (const auto& [k, v] : trans) {
+            _new.transitions.removeTransition(k.first, k.second);
+        }
+
+        // Reinsert them with _old.start as the new source.
+        for (auto& [k,v] : trans) {
+            auto [from, sym] = k;
+            auto [s1, s2, cb] = v;
+            _new.transitions.addTransition(_old.start, sym, s1, s2, cb);
+        }
+
+        _new.states_.erase(_new.start);
+        _new.states_.insert(_old.start);
+        _new.start = _old.start;
+    }
+
+    void rewireExit(const Fragment& _old, Fragment& _new) {
+        using TranEntry = TransitionTable::TransitionEntry;
+        auto trans = _new.transitions.findByTo(_new.accepting);
+
+        // Remove old transitions whose destination is _new.start.
+        for (const auto& [k, v] : trans) {
+            _new.transitions.removeTransition(k.first, k.second);
+        }
+
+        // Reinsert them with _old.start as the new destination.
+        for (auto& [k, v] : trans) {
+            auto [from, sym] = k;
+            auto [s1, s2, cb] = v;
+
+            if (s1 == _new.accepting) s1 = _old.accepting;
+            if (s2 == _new.accepting) s2 = _old.accepting;
+
+            _new.transitions.addTransition(from, sym, s1, s2, cb);
+        }
+
+        _new.states_.erase(_new.accepting);
+        _new.states_.insert(_old.accepting);
+        _new.accepting = _old.accepting;
+    }
+
+    void unpatch(Fragment& target, const Fragment& old) {
+        transDifference(target.transitions, old.transitions);
+        stateDifference(target.states_, old.states_);
+    }
+
+    void patch(Fragment& target, const Fragment& _new) {
+        transMerge(target.transitions, _new.transitions);
+        stateMerge(target.states_, _new.states_);
+    }
+
+    void transDifference(TransitionTable& target, 
+                   const TransitionTable& toRemove) {
+        for (auto&& [key, value] : toRemove) {
+            auto it = target.find(key);
+            if (it != target.end())
+                target.erase(key);
+        }
+    }
+
+    void stateDifference(std::set<StateSpace::StateDescriptor>& target, 
+                   const std::set<StateSpace::StateDescriptor>& toRemove) {
+        for (auto&& item : toRemove) 
+            target.erase(item);
+        
+    }
+
+    void transMerge(TransitionTable& target,
+              const TransitionTable& toRemove) {
+        for (auto&& [key, value] : toRemove) {
+            auto [from, sym] = key;
+            auto [s1, s2, cb] = value;
+
+            target.addTransition(from, sym, s1, s2, cb);
+        }
+    }
+
+    void stateMerge(std::set<StateSpace::StateDescriptor>& target,
+              const std::set<StateSpace::StateDescriptor>& toRemove) {
+        for (auto&& item : toRemove)
+            target.insert(item);
+    }
+
+    Value root;
+    Fragment nfa;
+};
 
 using SizeType = unsigned;
 
 class JsonReader {
 public:
-    /**
-      * @brief Construct a JsonReader with JSON input for parsing
-      *
-      * @param jsonInput JSON string to parse and deserialize
-      */
-    JsonReader(std::string_view jsonInput) {
-        if (jsonInput.empty())
-            throw EmptyJsonStringError{};
 
-        if (doc.Parse(jsonInput.data()).HasParseError())
-            throw InvalidJsonError("The provided JSON text has invalid syntax");
+    JsonReader(Value root) : 
+        builder(std::move(root)), 
+        nfa(builder.buildNFA()) {
     }
 
-    void readFromJson(Value& root) {
-        assert(root.isObject() && root.isModifiable());
+    bool Null() {
+        expect = lookahead();
+        actual = EventSymbol::Null;
 
-        read(root, doc);
+        return nfa.Null();
+    }
+    bool Bool(bool b) {
+        expect = lookahead();
+        actual = EventSymbol::Bool;
+
+        return nfa.Bool(b);
+    }
+    bool Int(int i) {
+        expect = lookahead();
+        actual = EventSymbol::Int;
+
+        return nfa.Int(i);
+    }
+    bool Uint(unsigned i) {
+        expect = lookahead();
+        actual = EventSymbol::Uint;
+
+        return nfa.Uint(i);
+    }
+    bool Int64(int64_t i) {
+        expect = lookahead();
+        actual = EventSymbol::Int64;
+
+        return nfa.Int64(i);
+    }
+    bool Uint64(uint64_t i) {
+        expect = lookahead();
+        actual = EventSymbol::Uint64;
+
+        return nfa.Uint64(i);
+    }
+    bool Double(double d) {
+        expect = lookahead();
+        actual = EventSymbol::Double;
+
+        return nfa.Double(d);
+    }
+    bool RawNumber(const char*, SizeType, bool) {
+        return true;
+    }
+    bool String(const char* s, SizeType n, bool) {
+        expect = lookahead();
+        actual = EventSymbol::String;
+
+        return nfa.String(std::string_view(s, n));
+    }
+    bool Key(const char* s, SizeType n, bool) {
+        expect = lookahead();
+        actual = EventSymbol::key(std::string_view(s, n));
+        if(!isInArray)
+            currentKey = std::string(s, n);
+
+        return nfa.Key(std::string_view(s, n));
+    }
+    bool StartObject() {
+        expect = lookahead();
+        actual = EventSymbol::StartObject;
+
+        return nfa.StartObject();
+    }
+    bool EndObject(SizeType n) {
+        expect = lookahead();
+        actual = EventSymbol::EndObject;
+
+        return nfa.EndObject(n);
+    }
+    bool StartArray() {
+        expect = lookahead();
+        actual = EventSymbol::StartArray;
+        isInArray = true;
+
+        return nfa.StartArray();
+    }
+    bool EndArray(SizeType n) {
+        expect = lookahead();
+        actual = EventSymbol::EndArray;
+        isInArray = false;
+
+        return nfa.EndArray(n);
+    }
+
+    ErrDiagnostic getDiagnostic() const {
+        return { expect, actual, currentKey };
     }
 
 private:
-    void read(Value& v, const rapidjson::Value& json) {
-        if (json.IsNull() && v.canBeNone())
-            return v.setNone();
-  
-  
-        if (v.isPrimitive()) {
-            auto p = v.asPrimitive();
-            read(p, json);
-        }
-        else if (v.isObject()) {
-            auto o = v.asObject();
-            read(o, json);
-        }
-        else if (v.isArray()) {
-            auto a = v.asArray();
-            read(a, json);
-        }
-        else
-            assert(false);
+    std::set<EventSymbol>
+    lookahead() {
+        auto expect = nfa.lookahead();
+
+        // If Null is present, it is always paired with one other event
+        expect.erase(EventSymbol::Null);
+
+        // When only two candidates remain, drop the redundant unsigned variant.
+        auto onlyThese = [&expect](EventSymbol a, EventSymbol b) {
+            return expect.size() == 2 && expect.count(a) && expect.count(b);
+        };
+
+        if (onlyThese(EventSymbol::Int, EventSymbol::Uint))
+            expect.erase(EventSymbol::Uint);
+
+        if (onlyThese(EventSymbol::Int64, EventSymbol::Uint64))
+            expect.erase(EventSymbol::Uint64);
+
+        return expect;
     }
 
-    void read(Value::PrimitiveType& p, const rapidjson::Value& json) {
-        if (p.isBool())        { validateAndPrepare(json, QueryType::IsBool,   p); p.setBool(json.GetBool()); }
-        else if (p.isInt())    { validateAndPrepare(json, QueryType::IsInt,    p); p.setInt(json.GetInt()); }
-        else if (p.isUint())   { validateAndPrepare(json, QueryType::IsUint,   p); p.setUint(json.GetUint()); }
-        else if (p.isInt64())  { validateAndPrepare(json, QueryType::IsInt64,  p); p.setInt64(json.GetInt64()); }
-        else if (p.isUint64()) { validateAndPrepare(json, QueryType::IsUint64, p); p.setUint64(json.GetUint64()); }
-        else if (p.isFloat())  { validateAndPrepare(json, QueryType::IsFloat,  p); p.setFloat(json.GetFloat()); }
-        else if (p.isDouble()) { validateAndPrepare(json, QueryType::IsDouble, p); p.setDouble(json.GetDouble()); }
-        else if (p.isString()) { validateAndPrepare(json, QueryType::IsString, p); p.setString(json.GetString()); }
-        else assert(false);
-    }
 
-    void read(Value::ObjectType& object, const rapidjson::Value& json) {
-        validateAndPrepare(json, QueryType::IsObject, object);
-
-        for (auto& member : object) {
-            const auto name = member.name().c_str();
-            auto& value = member.value();
-
-            THROW_EXCEPTION_IF(!json.HasMember(name),
-                                MemberNotFoundError(name));
-
-            try {
-                read(value, json[name]);
-            }
-            catch (SerializationError& e) {
-                throw SerializationError(std::string("Deserialization of member \"") +
-                    name + "\" failed: " + e.what());
-            }
-        }
-    }
-
-    void read(Value::ArrayType& array, const rapidjson::Value& json) {
-        validateAndPrepare(json, QueryType::IsArray, array);
-
-        if (containNullElements(json))
-            THROW_EXCEPTION_IF(!array.canHoldNoneElem(),
-                               TypeMismatchError("JSON array contains null elements"));
-
-        THROW_EXCEPTION_IF(json.Size() != array.size() && !array.isResizable(),
-                               ArrayLengthMismatchError(
-                                   "Array size mismatch: JSON contains " + std::to_string(json.Size()) +
-                                   " elements, but given array has fixed capacity of " + std::to_string(array.size()) +
-                                   " elements and cannot be resized."));
-
-
-        if (json.Size() != array.size())
-            array.resize(json.Size());
-
-        SizeType i = 0;
-        for (auto& elem : array) 
-            read(elem, json[i++]);
-    }
-
-    void validateAndPrepare(const rapidjson::Value& json, QueryType type, Value& v) {
-        TypeValidator::validate(json, type);
-
-        if (v.isNone())
-            v.reinit();
-    }
-
-    bool containNullElements(const rapidjson::Value& value) {
-        assert(value.IsArray());
-
-        for (auto&& elem : value.GetArray())
-            if (elem.IsNull())
-                return true;
-
-        return false;
-    }
-
-    rapidjson::Document doc;
+    NFABuilder builder;
+    Fragment& nfa;
+    std::set<EventSymbol> expect;
+    EventSymbol actual = EventSymbol::Epsilon;
+    std::string currentKey;
+    bool isInArray = false;
 };
 
 
@@ -374,7 +761,7 @@ private:
         }
     }
 
-    bool write(Value::ConstPrimitiveType& p) {
+    bool write(Value::ConstPrimitiveType p) {
         if (p.isBool())        return Bool(p.getBool());
         else if (p.isInt())    return Int(p.getInt());
         else if (p.isUint())   return Uint(p.getUint());
@@ -386,7 +773,7 @@ private:
         else { assert(false);  return false; }
     }
 
-    bool write(Value::ConstObjectType& object) {
+    bool write(Value::ConstObjectType object) {
         if(UNLIKELY(!StartObject()))
             return false;
 
@@ -406,7 +793,7 @@ private:
         return EndObject();
     }
 
-    bool write(Value::ConstArrayType& array) {
+    bool write(Value::ConstArrayType array) {
         if (UNLIKELY(!StartArray()))
             return false;
       
@@ -445,10 +832,11 @@ std::string marshalImpl(const Struct& s) {
     static_assert(is_jsonable_struct_v<Struct>,
         "Use the RAPIDJSON_UTIL_DESCRIBE_MEMBERS macro to declare serializable struct members");
 
-    Value root(&s);
+    using namespace rapidjson;
 
-    rapidjson::StringBuffer buffer;
-    JsonWriter<rapidjson::Writer<rapidjson::StringBuffer>> writer(buffer);
+    Value root(&s);
+    StringBuffer buffer;
+    JsonWriter<Writer<StringBuffer>> writer(buffer);
 
     writer.writeToJson(root);
 
@@ -460,10 +848,23 @@ void unmarshalImpl(std::string_view json, Struct& s)  {
     static_assert(is_jsonable_struct_v<Struct>,
         "Use the RAPIDJSON_UTIL_DESCRIBE_MEMBERS macro to declare serializable struct members");
 
-    JsonReader reader(json);
+    using namespace rapidjson;
 
-    Value root(&s);
-    reader.readFromJson(root);
+    StringStream ss{ json.data() };
+    CursorStreamWrapper<StringStream> stream(ss);
+
+    JsonReader handler{ Value{&s} };
+    Reader parser;
+
+    ParseResult ok = parser.Parse(stream, handler);
+    if (!ok) {
+        auto c = stream.GetColumn();
+        auto r = stream.GetLine();
+        auto offset = ok.Offset();
+        ErrorThrower e(json, c, r, offset);
+
+        e.throwOnError(ok.Code(), handler.getDiagnostic());
+    }
 }
 
 

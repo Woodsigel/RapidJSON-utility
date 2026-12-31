@@ -1,4 +1,4 @@
-// Copyright (C) 2025 Liu Wu. All rights reserved.
+// Copyright (C) 2025-2026 Liu Wu. All rights reserved.
 //
 // Licensed under the zlib License (the "License"); you may not use this file except
 // in compliance with the License. You may obtain a copy of the License at
@@ -222,6 +222,14 @@ public:
 	template<typename Type>
 	Value(Type* ptr);
 
+	template<bool Const, typename ValueT>
+	Value(Primitive<Const, ValueT> p) { held = p.value.held; }
+
+	template<bool Const, typename ValueT>
+	Value(Object<Const, ValueT> o) { held = o.value.held; }
+
+	template<bool Const, typename ValueT>
+	Value(Array<Const, ValueT> a) { held = a.value.held; }
 
 	/**
 	  * @brief Checks if the underlying value is modifiable, if Type in Value constructor is a const pointer,
@@ -243,9 +251,10 @@ public:
 	ConstArrayType     asConstArray()     const;
 
 
-  /* ============================================================================
-   * Common operators for all variants including primitive, object, and array types
-   * ============================================================================ */
+    /* ============================================================================
+     * Common operators for all variants including primitive, object, and array types
+     * ============================================================================ */
+
 	/**
 	 * @brief   Checks if the value can be set to none (missing a value)
 	 * @return  true if the value can be null (e.g., with std::optional or std::shared_ptr wrapper),
@@ -286,16 +295,9 @@ public:
 	ConstMemberIterator memberEnd() const { assert(isObject()); return objPtr()->memberEnd(); }
 
 
-	/* ============================================================================
-	 * Specific operators for array (sequential or tuple-based) types
-	 * ============================================================================ */
-
-	 /**
-       * @brief   Checks if the array can contain null elements
-       * @return  true if elements can be null (e.g., std::vector<std::optional<...>>,
-       *                                              std::list<std::shared_ptr<...>>)
-       */
-	bool canHoldNoneElem() const { return isArray() && arrayPtr()->canHoldNoneElem(); }
+	 /* ============================================================================
+	  * Specific operators for array (sequential or tuple-based) types
+	  * ============================================================================ */
 
 	 /**
 	  * @brief Checks if the array can be resized (dynamic size)
@@ -305,17 +307,17 @@ public:
 	bool isResizable() const { return isArray() && arrayPtr()->isResizable(); }
 
 	/**
-	 * @brief Returns the current number of elements in the array
-	 */
-	std::size_t size() const { assert(isArray()); return arrayPtr()->size(); }
-
-	/**
 	 * @brief Resizes the array to contain newSize elements
 	 */
 	void resize(std::size_t newSize) {
 		assert(isModifiable() && isArray() && isResizable());
 		arrayPtr()->resize(newSize);
 	}
+
+	/**
+	 * @brief Returns the current number of elements in the array
+	 */
+	std::size_t size() const { assert(isArray()); return arrayPtr()->size(); }
 
 	/// Returns iterator to the first element of the array
 	ArrayIterator arrayBegin() { assert(isArray()); return arrayPtr()->arrayBegin(); }
@@ -326,6 +328,21 @@ public:
 	ConstArrayIterator arrayBegin() const { assert(isArray()); return arrayPtr()->arrayBegin(); }
 
 	ConstArrayIterator arrayEnd() const { assert(isArray()); return arrayPtr()->arrayEnd(); }
+
+
+	/**
+     * @brief Returns a reference to the pending item slot
+     *
+     * The pending item acts as a staging buffer: write a value into this slot,
+     * then call appendPendingItem() to commit it into the array.
+	 * 
+     */
+	Value& pendingItem() { assert(isArray() && isResizable()); return arrayPtr()->pendingItem(); }
+
+	/**
+	 * @brief Commits the pending item into the array
+	 */ 
+	void appendPendingItem() { assert(isArray() && isResizable()); return arrayPtr()->appendPendingItem(); }
 
 
 	/* ============================================================================
@@ -514,50 +531,98 @@ private:
 
 	class ArrayHolder : public virtual ValueHolder {
 	public:
-		virtual bool isResizable() const = 0;
-		virtual void resize(std::size_t newSize) = 0;
 		virtual std::size_t size() const = 0;
-
-		virtual bool canHoldNoneElem() const = 0;
 
 		virtual ArrayIterator      arrayBegin() = 0;
 		virtual ArrayIterator      arrayEnd() = 0;
 		virtual ConstArrayIterator arrayBegin() const = 0;
 		virtual ConstArrayIterator arrayEnd()   const = 0;
+
+		virtual bool isResizable() const = 0;
+		virtual void resize(std::size_t newSize) = 0;
+
+		virtual Value& pendingItem() = 0;
+		virtual void appendPendingItem() = 0;
 	};
 
+	using ArrayAppender = std::function<void()>;
 	using ArrayResizer = std::function<std::vector<Value>(std::size_t)>;
 
 	template<typename Type>
 	class ArrayHolderImpl : public ArrayHolder, public ValueHolderImpl<Type> {
+
 	public:
-		ArrayHolderImpl(Type* arrayMemPtr, std::vector<Value> elements, Value::ArrayResizer r)
-			: ValueHolderImpl<Type>(arrayMemPtr), elems(std::move(elements)), resizer(r) {}
+		ArrayHolderImpl(Type* arrayMemPtr)
+			: ValueHolderImpl<Type>(arrayMemPtr),
+			items(arrayToValues(*arrayMemPtr)),
+			pendingItemView(&pendingPlaceHolder) {
+
+			constexpr bool isResizable =
+				is_jsonable_dynamic_array_v<Type> && !std::is_const_v<Type>;
+
+			if constexpr (isResizable) {
+				resizer = makeResizer(*arrayMemPtr);
+				appender = makeAppender(*arrayMemPtr, pendingPlaceHolder);
+			}
+			else {
+				resizer = nullptr;
+				appender = nullptr;
+			}
+		}
 
 		void reinit() override {
 			ValueHolderImpl<Type>::reinit();
-			elems = arrayToValues(*ValueHolderImpl<Type>::pointer());
+			items = arrayToValues(*ValueHolderImpl<Type>::pointer());
 		}
 
 		void setNone() override {
 			ValueHolderImpl<Type>::setNone();
-			elems.clear();
+			items.clear();
 		}
 
-		bool isResizable()         const override { return resizer != nullptr; }
-		void resize(std::size_t newSize) override { elems = resizer(newSize); }
-		std::size_t size()         const override { return elems.size(); }
+		ArrayIterator      arrayBegin()       override { refreshItemsIfStale(); return items.begin(); }
+		ArrayIterator      arrayEnd()         override { refreshItemsIfStale(); return items.end(); }
+		ConstArrayIterator arrayBegin() const override { refreshItemsIfStale(); return items.begin(); }
+		ConstArrayIterator arrayEnd()   const override { refreshItemsIfStale(); return items.end(); }
 
-		bool canHoldNoneElem() const override { return can_hold_null_elem<ValueType>::value; }
+		bool isResizable()         const override { return resizer != nullptr && appender != nullptr; }
+		void resize(std::size_t newSize) override { items = resizer(newSize); }
+		std::size_t size() const override { return items.size(); }
 
-		ArrayIterator      arrayBegin() override { return elems.begin(); }
-		ArrayIterator      arrayEnd()   override { return elems.end(); }
-		ConstArrayIterator arrayBegin() const override { return elems.begin(); }
-		ConstArrayIterator arrayEnd()   const override { return elems.end(); }
+		Value& pendingItem() override { return pendingItemView; }
+		void appendPendingItem() override { appender(); stale = true; }
 	
 	private:
-		std::vector<Value> elems;
-		ArrayResizer resizer = nullptr;
+		using Container = remove_const_and_reference_t<remove_shared_optional_t<Type>>;
+
+		template<typename T, typename = void>
+		struct ValueTypeOf { using type = int; };   
+
+		template<typename T>
+		struct ValueTypeOf<T, std::void_t<typename T::value_type>> {
+			using type = typename T::value_type;
+		};
+
+		static constexpr bool isAppendable = is_jsonable_dynamic_array_v<Type> && 
+			                                 !std::is_const_v<Type>;
+
+		using ItemType = std::conditional_t<isAppendable, 
+			                                typename ValueTypeOf<Container>::type,
+										    typename ValueTypeOf<int>::type>;
+
+		void refreshItemsIfStale() const {
+			if (stale) {
+				items = arrayToValues(*ValueHolderImpl<Type>::pointer());
+				stale = false;
+			}
+		}
+
+		mutable std::vector<Value> items;
+		mutable bool stale = false;
+		ArrayResizer resizer;
+		ArrayAppender appender;
+		ItemType pendingPlaceHolder;
+		Value pendingItemView;
 	};
 
 	using ValueHolderPtr  = std::shared_ptr<ValueHolder>;
@@ -716,13 +781,15 @@ public:
 	void setNone() { value.setNone(); }
 	void reinit()  { value.reinit(); }
 
-	bool isResizable()     const { return value.isResizable(); }
+	bool isResizable()         const { return value.isResizable(); }
+	void resize(std::size_t newSize) { return value.resize(newSize); }
 	std::size_t size()     const { return value.size(); }
-	void resize(std::size_t newSize) { value.resize(newSize); }
-	bool canHoldNoneElem() const { return value.canHoldNoneElem(); }
 
 	ArrayIterator begin() { return value.arrayBegin(); }
 	ArrayIterator end()   { return value.arrayEnd(); }
+
+	Value& pendingItem() { return value.pendingItem(); }
+	void appendPendingItem() { return value.appendPendingItem(); }
 
 private:
 	Array(ValueType& v) : value(v) {}
@@ -758,18 +825,7 @@ Value::Value(Type* seqContainerPtr, SequentialContainerTag) {
 	static_assert(is_jsonable_sequential_container_v<Type>,
 		"Type must be JSON-serializable sequential container");
 
-	constexpr bool isResizable =
-		is_jsonable_dynamic_array_v<Type> && !std::is_const_v<Type>;
-
-	Value::ArrayResizer resizer;
-	if constexpr (isResizable)
-		resizer = createResizerFrom(*seqContainerPtr);
-	else
-		resizer = nullptr;
-
-	held = std::make_shared<ArrayHolderImpl<Type>>(seqContainerPtr,
-		                                           seqToValues(*seqContainerPtr), 
-		                                           resizer);
+	held = std::make_shared<ArrayHolderImpl<Type>>(seqContainerPtr);
 }
 
 template<typename Type>
@@ -777,9 +833,7 @@ Value::Value(Type* tuplePtr, TupleTag) {
 	static_assert(is_jsonable_tuple_v<Type>,
 		"Type must be JSON-serializable tuple");
 
-	held = std::make_shared<ArrayHolderImpl<Type>>(tuplePtr,
-		                                           tupleToValues(*tuplePtr), 
-		                                           nullptr);
+	held = std::make_shared<ArrayHolderImpl<Type>>(tuplePtr);
 }
 
 
@@ -793,11 +847,11 @@ inline Value::ConstArrayType Value::asConstArray()         const { assert(isArra
 
 
 template<typename Container>
-auto createResizerFrom(Container& sequence) -> std::function<std::vector<Value>(std::size_t)> {
+auto makeResizer(Container& sequence) -> std::function<std::vector<Value>(std::size_t)> {
 	static_assert(is_jsonable_dynamic_array_v<Container>);
 
 	auto resizer = [&sequence](std::size_t newSize) -> std::vector<Value> {
-		AccessPolicy<Container> acc(&sequence); 
+		AccessPolicy<Container> acc(&sequence);
 		acc.value().resize(newSize);
 
 		return seqToValues(sequence);
@@ -806,18 +860,31 @@ auto createResizerFrom(Container& sequence) -> std::function<std::vector<Value>(
 	return resizer;
 }
 
+template<typename Container, typename ItemType>
+auto makeAppender(Container& sequence,
+	              ItemType& pendingPlaceHolder) -> Value::ArrayAppender {
+	static_assert(is_jsonable_dynamic_array_v<Container>);
+
+	auto appender = [&sequence, &pendingPlaceHolder]() {
+		AccessPolicy<Container> acc(&sequence);
+		
+		acc.value().push_back(pendingPlaceHolder);
+	};
+
+	return appender;
+}
+
 
 template<typename Array>
 std::vector<Value> arrayToValues(Array& array) {
 	static_assert(is_jsonable_sequential_container_v<Array> ||
-		          is_jsonable_tuple_v<Array>);
+		is_jsonable_tuple_v<Array>);
 
 	if constexpr (is_jsonable_sequential_container_v<Array>)
 		return seqToValues(array);
 	else
 		return tupleToValues(array);
 }
-
 
 template<typename Container>
 std::vector<Value> seqToValues(Container& sequence) {

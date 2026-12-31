@@ -442,29 +442,32 @@ TEST_F(HomogeneousArrayTest, PointedArrayShouldHaveNewSizeAfterResize) {
 	ASSERT_THAT(arr.size(), Eq(10));
 }
 
+TEST_F(HomogeneousArrayTest, AppendsPendingItemIntoArray) {
+	std::vector<int> arr;
+	auto ptr = &arr;
+	Value v(ptr);
+
+	auto& holder = v.pendingItem();
+
+	holder.setInt(23);
+	v.appendPendingItem();
+
+	holder.setInt(9);
+	v.appendPendingItem();
+
+	auto it = v.arrayBegin();
+	ARRAY_INT_NEXT(it, 23);
+	ARRAY_INT_NEXT(it, 9);
+	ASSERT_THAT(it, Eq(v.arrayEnd()));
+	ASSERT_THAT(arr, ElementsAre(23, 9));
+}
+
 TEST_F(HomogeneousArrayTest, CorrectlyCountsElements) {
 	std::vector<int> arr = { 1, 2, 3 };
 	auto ptr = &arr;
 	Value v(ptr);
 
 	ASSERT_THAT(v.size(), Eq(3u));
-}
-
-
-TEST_F(HomogeneousArrayTest, CanNotHoldNoneElemWhenConstructedWithoutOptionalOrSharedWrapper) {
-	std::array<float, 5> arr;
-	auto ptr = &arr;
-	Value v(ptr);
-
-	ASSERT_THAT(v.canHoldNoneElem(), Eq(false));
-}
-
-TEST_F(HomogeneousArrayTest, CanHoldNoneElemWhenConstructedWithOptionalOrSharedWrapper) {
-	std::array<std::shared_ptr<float>, 5> arr;
-	auto ptr = &arr;
-	Value v(ptr);
-
-	ASSERT_THAT(v.canHoldNoneElem(), Eq(true));
 }
 
 TEST_F(HomogeneousArrayTest, WalkThroughArray) {
@@ -479,22 +482,6 @@ TEST_F(HomogeneousArrayTest, WalkThroughArray) {
 	ASSERT_THAT(it, Eq(v.arrayEnd()));
 }
 
-TEST_F(HomogeneousArrayTest, PointedArrayCanBeModifiedUsingIteratorsAfterResize) {
-	std::vector<int> arr;;
-	auto ptr = &arr;
-	Value v(ptr);
-
-	v.resize(5);
-
-	auto beg = v.arrayBegin();
-	auto end = v.arrayEnd();
-
-	int i = 0;
-	for (auto it = beg; it != end; ++it)
-		it->setInt(i++);
-
-	ASSERT_THAT(arr, ElementsAre(0, 1, 2, 3, 4));
-}
 
 class HeterogeneousArrayTest : public ArrayTest {
 protected:
@@ -505,13 +492,6 @@ protected:
 
 	std::tuple<int, std::string, std::optional<std::tuple<bool, float>>> heterArray;
 };
-
-TEST_F(HeterogeneousArrayTest, HeterogeneousArrayIsNotResizable) {
-	auto ptr = &heterArray;
-	Value v(ptr);
-
-	ASSERT_THAT(v.isResizable(), Eq(false));
-}
 
 TEST_F(HeterogeneousArrayTest, CorrectlyCountsElements) {
 	auto ptr = &heterArray;

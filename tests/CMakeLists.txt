@@ -17,7 +17,8 @@ set(TESTS_SRCS ${TESTS_SOURCE_DIR}/rapidjs_util_test.cpp
                ${TESTS_SOURCE_DIR}/type_traits_test.cpp
 			   ${TESTS_SOURCE_DIR}/marshal_test.cpp
 			   ${TESTS_SOURCE_DIR}/unmarshal_test.cpp
-               ${TESTS_SOURCE_DIR}/value_test.cpp)
+               ${TESTS_SOURCE_DIR}/value_test.cpp
+			   ${TESTS_SOURCE_DIR}/nfa_test.cpp)
 			  
 add_executable(rapidjsUtilTest ${TESTS_SRCS})
 target_include_directories(rapidjsUtilTest PRIVATE ${RapidJSON_INCLUDE_DIR} ${RapidJSON_UTIL_INCLUDE})

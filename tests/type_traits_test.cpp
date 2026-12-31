@@ -52,21 +52,6 @@ struct TypeHolder {
 };
 
 
-TEST(TypeTraitsTest, CanHoldNullValue) {
-	using aUnserializableType = std::stringstream;
-
-	static_assert(can_hold_null_elem<std::vector<std::optional<int>>>::value);
-	static_assert(can_hold_null_elem<std::optional<std::vector<std::optional<std::string>>>>::value);
-
-
-	static_assert(can_hold_null_elem<std::array<std::shared_ptr<bool>, 10>>::value);
-	static_assert(can_hold_null_elem<std::shared_ptr<std::list<std::shared_ptr<std::string>>>>::value);
-
-	static_assert(!can_hold_null_elem<std::vector<std::optional<aUnserializableType>>>::value);
-	static_assert(!can_hold_null_elem<TypeHolder<std::shared_ptr<bool>>>::value,
-		          "TypeHolder is not a standard sequential container.");
-}
-
 TEST(TypeTraitsTest, IdentifyOptionalWrapper) {
 	static_assert(!is_std_optional_v<int>);
 	static_assert(is_std_optional_v<std::optional<int>>);

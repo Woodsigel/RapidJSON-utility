@@ -65,6 +65,118 @@ template<typename T>
 using member_type_t = typename member_type<T>::type;
 
 
+template <typename ReturnType, typename... Args>
+struct function_traits_base
+{
+    using result_type = ReturnType;
+    using arguments_type = std::tuple<Args...>;
+    using decayed_arguments_type = std::tuple<std::decay_t<Args>...>;
+    using function_type = ReturnType(Args...);
+
+    static constexpr std::size_t arity = sizeof...(Args);
+
+    template <std::size_t Idx>
+    struct arg
+    {
+        using type = std::tuple_element_t<Idx, std::tuple<Args...>>;
+    };
+};
+
+
+// Forward declaration
+template <typename Type>
+struct function_traits;
+
+// function_traits_impl  (internal, SFINAE-friendly detection layer)
+template <typename Type, typename = void>
+struct function_traits_impl {};
+
+template <typename Type>
+struct function_traits_impl<Type, std::void_t<decltype(&Type::operator())>>
+    : function_traits<decltype(&Type::operator())> {};
+
+
+template <typename Type>
+struct function_traits : function_traits_impl<Type> {};
+
+// Reference-qualified type
+template <typename Type>
+struct function_traits<Type&>
+    : function_traits<Type> {};
+
+// const-qualified type
+template <typename Type>
+struct function_traits<const Type>
+    : function_traits<Type> {};
+
+// Plain function type
+template <typename ReturnType, typename... Args>
+struct function_traits<ReturnType(Args...)>
+    : function_traits_base<ReturnType, Args...> {};
+
+// Function pointer
+template <typename ReturnType, typename... Args>
+struct function_traits<ReturnType(*)(Args...)>
+    : function_traits<ReturnType(Args...)> {};
+
+// Member function pointer (const-qualified)
+template <typename C, typename ReturnType, typename... Args>
+struct function_traits<ReturnType(C::*)(Args...) const>
+    : function_traits<ReturnType(Args...)> {};
+
+// Member function pointer (non-const)
+template <typename C, typename ReturnType, typename... Args>
+struct function_traits<ReturnType(C::*)(Args...)>
+    : function_traits<ReturnType(Args...)> {};
+
+// Member function pointer reference (const-qualified)
+template <typename C, typename ReturnType, typename... Args>
+struct function_traits<ReturnType(C::*&)(Args...) const>
+    : function_traits<ReturnType(C::*)(Args...) const> {};
+
+// Member function pointer reference (non-const)
+template <typename C, typename ReturnType, typename... Args>
+struct function_traits<ReturnType(C::*&)(Args...)>
+    : function_traits<ReturnType(C::*)(Args...)> {};
+
+// std::function
+template <typename FunctionType>
+struct function_traits<std::function<FunctionType>>
+    : function_traits<FunctionType> {};
+
+
+template <typename FunctionType>
+using function_result_t = typename function_traits<FunctionType>::result_type;
+
+template <typename FunctionType>
+using function_arguments_t = typename function_traits<FunctionType>::arguments_type;
+
+template <typename FunctionType, std::size_t Idx>
+using function_argument_t =
+typename function_traits<FunctionType>::template arg<Idx>::type;
+
+
+template <typename F, typename = void>
+struct has_function_signature : std::false_type {};
+
+template <typename F>
+struct has_function_signature<
+    F, std::void_t<typename function_traits<F>::function_type>>
+    : std::true_type {};
+
+template <typename F, bool = has_function_signature<F>::value>
+struct function_argument_count_impl
+    : std::integral_constant<std::size_t, static_cast<std::size_t>(-1)> {};
+
+template <typename F>
+struct function_argument_count_impl<F, true>
+    : std::integral_constant<std::size_t, function_traits<F>::arity> {};
+
+template <typename FunctionType>
+inline constexpr std::size_t function_argument_count_v =
+    function_argument_count_impl<FunctionType>::value;
+
+
 template<bool Const, typename T>
 struct maybe_add_const {
     using type = std::conditional_t<Const, const T, T>;
@@ -316,55 +428,6 @@ constexpr bool is_jsonable_dynamic_array_v =
 template<typename T>
 constexpr bool is_jsonable_sequential_container_v = 
     is_jsonable_fixed_array_v<T> || is_jsonable_dynamic_array_v<T>;
-
-
-template<typename Container>
-struct can_hold_null_elem {
-private:
-    template<typename T, typename = void>
-    struct inner : std::false_type {};
-
-    template<
-            template<typename, typename> typename Container, 
-            typename Alloc, 
-            typename U
-            >
-    struct inner<Container<std::optional<U>, Alloc>,
-        std::enable_if_t<is_jsonable_dynamic_array_v<Container<std::optional<U>, Alloc>>>>
-        : std::true_type {};
-
-    template<
-             template<typename, size_t> typename Array,
-             size_t N, 
-             typename U
-             >
-    struct inner<Array<std::optional<U>, N>,
-        std::enable_if_t<is_jsonable_fixed_array_v<Array<std::optional<U>, N>>>>
-        : std::true_type 
-    {};
-
-    template<
-             template<typename, typename> typename Container, 
-             typename Alloc, 
-             typename U
-            >
-    struct inner<Container<std::shared_ptr<U>, Alloc>,
-        std::enable_if_t<is_jsonable_dynamic_array_v<Container<std::shared_ptr<U>, Alloc>>>>
-        : std::true_type {};
-
-    template<
-             template<typename, size_t> typename Array, 
-             size_t N, 
-             typename U
-             >
-    struct inner<Array<std::shared_ptr<U>, N>,
-        std::enable_if_t<is_jsonable_fixed_array_v<Array<std::shared_ptr<U>, N>>>>
-        : std::true_type {};
-
-public:
-    static constexpr bool value =
-        inner<remove_const_and_reference_t<remove_shared_optional_t<Container>>>::value;
-};
 
 
 template<typename T>
