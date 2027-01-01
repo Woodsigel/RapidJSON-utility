@@ -174,8 +174,8 @@ TEST_F(TransitionTableTest, GivenMatchingCallback_WhenAdded_ThenNoThrow) {
     EventSymbol s(EventSymbol::Int);
     EventCallback cb([](int) {});
 
-    auto from = StateSpace::allocDescriptor();
-    auto to1 = StateSpace::allocDescriptor();
+    State from{ 10 };
+    State to1{ 50 };
 
     ASSERT_NO_THROW(transition.addTransition(from, s, to1, cb));
 }
@@ -184,11 +184,11 @@ TEST_F(TransitionTableTest, GivenMismatchedCallback_WhenAdded_ThenThrows) {
     EventSymbol s(EventSymbol::Int);
     EventCallback cb([](std::string_view) {}); // Should match [](int) {}
 
-    auto from = StateSpace::allocDescriptor();
-    auto to = StateSpace::allocDescriptor();
+    State from{ 2 };
+    State to1{ 50 };
 
     ASSERT_THROW(
-        transition.addTransition(from, s, to, cb),
+        transition.addTransition(from, s, to1, cb),
         std::invalid_argument
     );
 }
