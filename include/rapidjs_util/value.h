@@ -556,10 +556,7 @@ private:
 			items(arrayToValues(*arrayMemPtr)),
 			pendingItemView(&pendingPlaceHolder) {
 
-			constexpr bool isResizable =
-				is_jsonable_dynamic_array_v<Type> && !std::is_const_v<Type>;
-
-			if constexpr (isResizable) {
+			if constexpr (isResizable_) {
 				resizer = makeResizer(*arrayMemPtr);
 				appender = makeAppender(*arrayMemPtr, pendingPlaceHolder);
 			}
@@ -584,7 +581,7 @@ private:
 		ConstArrayIterator arrayBegin() const override { refreshItemsIfStale(); return items.begin(); }
 		ConstArrayIterator arrayEnd()   const override { refreshItemsIfStale(); return items.end(); }
 
-		bool isResizable()         const override { return resizer != nullptr && appender != nullptr; }
+		bool isResizable()         const override { return isResizable_; }
 		void resize(std::size_t newSize) override { items = resizer(newSize); }
 		std::size_t size() const override { refreshItemsIfStale(); return items.size(); }
 
@@ -602,10 +599,10 @@ private:
 			using type = typename T::value_type;
 		};
 
-		static constexpr bool isAppendable = is_jsonable_dynamic_array_v<Type> && 
+		static constexpr bool isResizable_ = is_jsonable_dynamic_array_v<Type> &&
 			                                 !std::is_const_v<Type>;
 
-		using ItemType = std::conditional_t<isAppendable, 
+		using ItemType = std::conditional_t<isResizable_,
 			                                typename ValueTypeOf<Container>::type,
 										    typename ValueTypeOf<int>::type>;
 
