@@ -159,8 +159,7 @@ private:
 
 struct PrimitiveTag {};
 struct StructTag {};
-struct SequentialContainerTag {};
-struct TupleTag {};
+struct ArrayTag {};
 
 template<typename T, typename U = std::void_t<>>
 struct Type2Tag;
@@ -177,12 +176,12 @@ struct Type2Tag<T, std::enable_if_t<is_jsonable_struct_v<T>>> {
 
 template<typename T>
 struct Type2Tag<T, std::enable_if_t<is_jsonable_sequential_container_v<T>>> {
-	using Tag = SequentialContainerTag;
+	using Tag = ArrayTag;
 };
 
 template<typename T>
 struct Type2Tag<T, std::enable_if_t<is_jsonable_tuple_v<T>>> {
-	using Tag = TupleTag;
+	using Tag = ArrayTag;
 };
 
 
@@ -665,10 +664,7 @@ private:
 	Value(Type* structPtr, StructTag);
 
 	template<typename Type>
-    Value(Type* seqContainerPtr, SequentialContainerTag);
-
-	template<typename Type>
-	Value(Type* seqContainerPtr, TupleTag);
+    Value(Type* seqContainerPtr, ArrayTag);
 
 
 	std::variant<PrimHolderPtr, ObjectHolderPtr, ArrayHolderPtr> held;
@@ -821,19 +817,11 @@ inline Value::Value(Type* structPtr, StructTag) {
 }
 
 template<typename Type>
-Value::Value(Type* seqContainerPtr, SequentialContainerTag) {
-	static_assert(is_jsonable_sequential_container_v<Type>,
-		"Type must be JSON-serializable sequential container");
+Value::Value(Type* arrPtr, ArrayTag) {
+	static_assert(is_jsonable_sequential_container_v<Type> || is_jsonable_tuple_v<Type>,
+		"Type must be JSON-serializable sequential container or tuple");
 
-	held = std::make_shared<ArrayHolderImpl<Type>>(seqContainerPtr);
-}
-
-template<typename Type>
-Value::Value(Type* tuplePtr, TupleTag) {
-	static_assert(is_jsonable_tuple_v<Type>,
-		"Type must be JSON-serializable tuple");
-
-	held = std::make_shared<ArrayHolderImpl<Type>>(tuplePtr);
+	held = std::make_shared<ArrayHolderImpl<Type>>(arrPtr);
 }
 
 
