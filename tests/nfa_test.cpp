@@ -17,11 +17,11 @@ TEST(EventSymbolTest, ShouldEqualConstructedLiteral) {
 	ASSERT_THAT(s2.symbol(), Eq("Key(name)"));
 }
 
-TEST(EventSymbolTest, ShouldRejectKeyNotInKeyNameForm) {
+TEST(EventSymbolTest, RejectKeyNotInKeyNameForm) {
 	ASSERT_THROW(EventSymbol s("Key("), std::invalid_argument);
 }
 
-TEST(EventSymbolTest, ShouldRejectUnknownLiteral) {
+TEST(EventSymbolTest, RejectUnknownLiteral) {
 	ASSERT_THROW(EventSymbol s("arbitrary"), std::invalid_argument);
 }
 
@@ -270,7 +270,7 @@ TEST_F(FragmentTest, LookaheadShouldReturnCorrectNextEvents) {
     ASSERT_THAT(events, UnorderedElementsAre(EventSymbol::StartObject));
 }
 
-TEST_F(FragmentTest, ShouldHaltWhenEventFiresAfterExhaustion) {
+TEST_F(FragmentTest, HaltWhenEventFiresAfterExhaustion) {
     f1.StartObject();
     ASSERT_THAT(f1.isHalted(), Eq(false));
 
@@ -279,7 +279,7 @@ TEST_F(FragmentTest, ShouldHaltWhenEventFiresAfterExhaustion) {
     ASSERT_THAT(f1.isHalted(), Eq(true));
 }
 
-TEST_F(FragmentTest, ShouldHaltOnNonMatchingEvent) {
+TEST_F(FragmentTest, HaltOnNonMatchingEvent) {
     ASSERT_THAT(f1.isHalted(), Eq(false));
 
     f1.Double(6.4);
@@ -296,7 +296,7 @@ TEST_F(FragmentTest, ShouldInvokeCallbackWhenEventMatches) {
     ASSERT_THAT(matched, Eq(true));
 }
 
-TEST_F(FragmentTest, ShouldPassEventArgumentToCallback) {
+TEST_F(FragmentTest, PassEventArgumentToCallback) {
     int received = 0;
     EventCallback cb([&received](int d) {received = d; });
     Fragment f(EventSymbol::Int, cb);
@@ -306,7 +306,7 @@ TEST_F(FragmentTest, ShouldPassEventArgumentToCallback) {
     ASSERT_THAT(received, Eq(8));
 }
 
-TEST_F(FragmentTest, ShouldRequireFullSequenceWhenConcatenated) {
+TEST_F(FragmentTest, RequireFullSequenceWhenConcatenated) {
     auto f = f1 + f2;
 
     f.StartObject();
@@ -315,7 +315,7 @@ TEST_F(FragmentTest, ShouldRequireFullSequenceWhenConcatenated) {
     ASSERT_THAT(f.isAccepting(), Eq(true));
 }
 
-TEST_F(FragmentTest, ShouldChainCallbacksWhenConcatenated) {
+TEST_F(FragmentTest, ChainCallbacksWhenConcatenated) {
     auto expect = "StartObject Int(100) EndObject(1) ";
     auto f = f1 + f2 + f3;
     log.clear();
@@ -339,7 +339,7 @@ TEST_F(FragmentTest, ShouldAcceptEitherPathWhenUnioned) {
     ASSERT_THAT(f.isAccepting(), Eq(true));
 }
 
-TEST_F(FragmentTest, ShouldMergeLookaheadEventsWhenUnioned) {
+TEST_F(FragmentTest, MergeLookaheadEventsWhenUnioned) {
     auto f = f1 | f2;
 
     auto events = f.lookahead();
@@ -347,7 +347,7 @@ TEST_F(FragmentTest, ShouldMergeLookaheadEventsWhenUnioned) {
     ASSERT_THAT(events, UnorderedElementsAre(EventSymbol::StartObject, EventSymbol::Int));
 }
 
-TEST_F(FragmentTest, ShouldMergeActionsWhenUnioned) {
+TEST_F(FragmentTest, MergeCallbackActionsWhenUnioned) {
     auto f = f1 | f2;
 
     f.StartObject();
@@ -360,7 +360,7 @@ TEST_F(FragmentTest, ShouldMergeActionsWhenUnioned) {
     ASSERT_THAT(log, Eq("Int(0) "));
 }
 
-TEST_F(FragmentTest, ShouldAllowRepeatedPathsWhenStarred) {
+TEST_F(FragmentTest, AllowRepeatedPathsWhenStarred) {
     auto f = f1 + f2 + f3;
     auto ff = f.star();
 
@@ -375,7 +375,7 @@ TEST_F(FragmentTest, ShouldAllowRepeatedPathsWhenStarred) {
     ASSERT_THAT(ff.isAccepting(), Eq(true));
 }
 
-TEST_F(FragmentTest, ShouldChainCallbacksWhenStarred) {
+TEST_F(FragmentTest, ChainCallbacksWhenStarred) {
     auto expect = "StartObject Int(99) EndObject(1) StartObject Int(5) EndObject(1) ";
     auto f = f1 + f2 + f3;
     auto ff = f.star();
@@ -391,7 +391,7 @@ TEST_F(FragmentTest, ShouldChainCallbacksWhenStarred) {
     ASSERT_THAT(log, Eq(expect));
 }
 
-TEST_F(FragmentTest, ShouldAcceptZeroRepetitionsWhenStarred) {
+TEST_F(FragmentTest, AcceptZeroRepetitionsWhenStarred) {
     auto f = f1 + f2 + f3;
     ASSERT_THAT(f.isAccepting(), Eq(false));
 
@@ -399,7 +399,7 @@ TEST_F(FragmentTest, ShouldAcceptZeroRepetitionsWhenStarred) {
     ASSERT_THAT(ff.isAccepting(), Eq(true));
 }
 
-TEST_F(FragmentTest, ShouldHandleAllRegexOperatorsTogether) {
+TEST_F(FragmentTest, HandleAllRegexOperatorsTogether) {
     auto expect = "StartObject EndObject(8) Int(37) EndObject(10) ";
     auto f = (f1 | f2) + f3;
 
