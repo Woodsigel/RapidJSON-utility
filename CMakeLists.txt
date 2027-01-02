@@ -9,9 +9,9 @@ set(CMAKE_CXX_STANDARD 17)            # Require C++17
 set(CMAKE_CXX_STANDARD_REQUIRED ON)   
 set(CMAKE_CXX_EXTENSIONS OFF)        
 
-add_executable(rapidjsUtilMarshal "${CMAKE_CURRENT_SOURCE_DIR}/examples/marshal_example.cpp")
-add_executable(rapidjsUtilUnmarshal "${CMAKE_CURRENT_SOURCE_DIR}/examples/unmarshal_example.cpp")
-add_executable(rapidjsUtilAlias "${CMAKE_CURRENT_SOURCE_DIR}/examples/alias_example.cpp")
+add_executable(rapidjsUtilMarshal "${CMAKE_CURRENT_SOURCE_DIR}/example/marshal_example.cpp")
+add_executable(rapidjsUtilUnmarshal "${CMAKE_CURRENT_SOURCE_DIR}/example/unmarshal_example.cpp")
+add_executable(rapidjsUtilAlias "${CMAKE_CURRENT_SOURCE_DIR}/example/alias_example.cpp")
  
 # Download and build rapidjsON if not found
 find_package(RapidJSON CONFIG QUIET)
@@ -43,5 +43,5 @@ target_include_directories(rapidjsUtilAlias PRIVATE ${RapidJSON_INCLUDE_DIR} ${R
 if(rapidjsUtil_BUILD_TESTS)
 	message(STATUS "Building with tests")
 	enable_testing()
-	add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/tests")
+	add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/test")
 endif()
