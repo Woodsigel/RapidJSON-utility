@@ -254,14 +254,14 @@ public:
     CbArgKind argKind() const      { return argKind_; }
 
 private:
-    template<typename F, bool HasArg = (function_traits<F>::arity > 0)>
+    template<typename F, bool HasArg = (function_argument_count_v<F> > 0)>
     struct FirstArgOf {
         using Type = void;
     };
 
     template<typename F>
     struct FirstArgOf<F, true> {
-        using Type = typename function_traits<F>::template arg<0>::type;
+        using Type = typename function_argument_t<F, 0>;
     };
 
     class EventCbHandler {
