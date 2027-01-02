@@ -87,17 +87,20 @@ struct function_traits_base
 template <typename Type>
 struct function_traits;
 
-// function_traits_impl  (internal, SFINAE-friendly detection layer)
+// Base-clause is not a SFINAE context: failure to instantiate
+// function_traits_base is a hard error. This probe moves detection into a
+// partial-specialization argument (a SFINAE context), so invalid candidates
+// are discarded rather than hard-erroring.
 template <typename Type, typename = void>
-struct function_traits_impl {};
+struct function_traits_probe {};
 
 template <typename Type>
-struct function_traits_impl<Type, std::void_t<decltype(&Type::operator())>>
+struct function_traits_probe <Type, std::void_t<decltype(&Type::operator())>>
     : function_traits<decltype(&Type::operator())> {};
 
 
 template <typename Type>
-struct function_traits : function_traits_impl<Type> {};
+struct function_traits : function_traits_probe <Type> {};
 
 // Reference-qualified type
 template <typename Type>
@@ -164,25 +167,31 @@ using function_argument_t =
 typename function_traits<FunctionType>::template arg<Idx>::type;
 
 
-template <typename F, typename = void>
-struct has_function_signature : std::false_type {};
+template<typename F>
+struct has_function_signature {
+private:
+    template<typename T, typename = void>
+    struct Inner : std::false_type {};
 
-template <typename F>
-struct has_function_signature<
-    F, std::void_t<typename function_traits<F>::function_type>>
-    : std::true_type {};
+    template<typename T>
+    struct Inner<T, std::void_t<typename function_traits<T>::function_type>>
+        : std::true_type {};
+public:
+    static constexpr bool value = Inner<F>::value;
+};
+
 
 template <typename F, bool = has_function_signature<F>::value>
-struct function_argument_count_impl
+struct function_argument_count
     : std::integral_constant<std::size_t, static_cast<std::size_t>(-1)> {};
 
 template <typename F>
-struct function_argument_count_impl<F, true>
+struct function_argument_count<F, true>
     : std::integral_constant<std::size_t, function_traits<F>::arity> {};
 
 template <typename FunctionType>
 inline constexpr std::size_t function_argument_count_v =
-    function_argument_count_impl<FunctionType>::value;
+    function_argument_count<FunctionType>::value;
 
 
 template<bool Const, typename T>
