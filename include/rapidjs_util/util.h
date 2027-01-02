@@ -467,11 +467,12 @@ private:
                 return;
             }
 
+            // Appends the current pending item to the underlying array.
             array.appendPendingItem();
 
-            // If pendingPlaceHolder is none, its backing object has been released and its
-            // member pointers are dangling. Reinit it, rebuild the corresponding fragment,
-            // and replace the old fragment in the NFA accordingly.
+            // If the current pending item is none, its backing object has been released
+            // and its member pointers are dangling. Reinit it, rebuild the corresponding 
+            // fragment, and replace the old fragment in the NFA accordingly.
             auto &pendingPlaceHolder = array.pendingItem();
             if (pendingPlaceHolder.isNone()) {
                 pendingPlaceHolder.reinit();
